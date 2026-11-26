@@ -25,6 +25,16 @@ Sources :
 - Article CUAD, NeurIPS 2021 : https://arxiv.org/abs/2103.06268
 - Article LegalBERT : https://arxiv.org/abs/2010.02559
 
+## Résultats de l’exploration initiale
+
+Le notebook [`01_exploration_CUAD.ipynb`](notebooks/01_exploration_CUAD.ipynb) a été exécuté sur les données locales. Il valide les offsets des réponses annotées et confirme que les partitions CUAD ne partagent aucun contrat. Les contextes contiennent de 109 à 47 733 mots (médiane : 5 006), ce qui confirme la nécessité d’un découpage en fenêtres avant la modélisation.
+
+Les fréquences par catégorie et les longueurs des contrats sont visualisées ci-dessous ; les images sont enregistrées dans `results/figures/`.
+
+![Passages annotés par catégorie](results/figures/cuad_annotations_par_categorie.png)
+
+![Distribution de la longueur des contrats](results/figures/cuad_longueur_contrats.png)
+
 ## Entrée et sortie
 
 - Entrée : texte complet d’un contrat.
