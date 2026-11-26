@@ -1,0 +1,124 @@
+split,category,positive_windows,contracts_with_category
+train,Affiliate License-Licensee,153,41
+train,Affiliate License-Licensor,63,12
+train,Agreement Date,379,319
+train,Anti-Assignment,771,261
+train,Audit Rights,626,153
+train,Cap On Liability,787,198
+train,Change Of Control,303,84
+train,Competitive Restriction Exception,151,50
+train,Covenant Not To Sue,228,65
+train,Document Name,412,346
+train,Effective Date,431,272
+train,Exclusivity,498,132
+train,Expiration Date,692,287
+train,Governing Law,699,307
+train,Insurance,415,120
+train,Ip Ownership Assignment,336,85
+train,Irrevocable Or Perpetual License,210,48
+train,Joint Ip Ownership,118,31
+train,License Grant,918,178
+train,Liquidated Damages,150,40
+train,Minimum Commitment,545,116
+train,Most Favored Nation,72,24
+train,No-Solicit Of Customers,63,23
+train,No-Solicit Of Employees,110,41
+train,Non-Compete,300,79
+train,Non-Disparagement,91,29
+train,Non-Transferable License,397,101
+train,Notice Period To Terminate Renewal,185,78
+train,Parties,533,345
+train,Post-Termination Services,573,133
+train,Price Restrictions,31,11
+train,Renewal Term,298,124
+train,Revenue/Profit Sharing,458,111
+train,Rofr/Rofo/Rofn,275,54
+train,Source Code Escrow,56,10
+train,Termination For Convenience,335,134
+train,Third Party Beneficiary,51,22
+train,Uncapped Liability,236,85
+train,Unlimited/All-You-Can-Eat-License,42,12
+train,Volume Restriction,195,54
+train,Warranty Duration,224,60
+validation,Affiliate License-Licensee,30,6
+validation,Affiliate License-Licensor,34,5
+validation,Agreement Date,63,58
+validation,Anti-Assignment,137,41
+validation,Audit Rights,123,23
+validation,Cap On Liability,130,33
+validation,Change Of Control,33,11
+validation,Competitive Restriction Exception,32,10
+validation,Covenant Not To Sue,34,11
+validation,Document Name,74,62
+validation,Effective Date,70,48
+validation,Exclusivity,83,15
+validation,Expiration Date,112,48
+validation,Governing Law,103,47
+validation,Insurance,59,14
+validation,Ip Ownership Assignment,75,16
+validation,Irrevocable Or Perpetual License,55,9
+validation,Joint Ip Ownership,34,8
+validation,License Grant,171,27
+validation,Liquidated Damages,19,7
+validation,Minimum Commitment,68,17
+validation,Most Favored Nation,2,1
+validation,No-Solicit Of Customers,16,4
+validation,No-Solicit Of Employees,20,8
+validation,Non-Compete,65,17
+validation,Non-Disparagement,8,2
+validation,Non-Transferable License,76,15
+validation,Notice Period To Terminate Renewal,39,17
+validation,Parties,95,62
+validation,Post-Termination Services,106,20
+validation,Price Restrictions,20,4
+validation,Renewal Term,62,26
+validation,Revenue/Profit Sharing,71,20
+validation,Rofr/Rofo/Rofn,59,14
+validation,Source Code Escrow,11,2
+validation,Termination For Convenience,54,20
+validation,Third Party Beneficiary,9,4
+validation,Uncapped Liability,38,13
+validation,Unlimited/All-You-Can-Eat-License,5,2
+validation,Volume Restriction,38,11
+validation,Warranty Duration,13,5
+test,Affiliate License-Licensee,47,12
+test,Affiliate License-Licensor,36,6
+test,Agreement Date,110,93
+test,Anti-Assignment,225,72
+test,Audit Rights,145,38
+test,Cap On Liability,179,44
+test,Change Of Control,106,26
+test,Competitive Restriction Exception,48,16
+test,Covenant Not To Sue,90,24
+test,Document Name,130,102
+test,Effective Date,129,70
+test,Exclusivity,132,33
+test,Expiration Date,179,78
+test,Governing Law,194,83
+test,Insurance,115,32
+test,Ip Ownership Assignment,112,23
+test,Irrevocable Or Perpetual License,53,13
+test,Joint Ip Ownership,22,7
+test,License Grant,239,50
+test,Liquidated Damages,43,14
+test,Minimum Commitment,147,32
+test,Most Favored Nation,8,3
+test,No-Solicit Of Customers,26,7
+test,No-Solicit Of Employees,30,10
+test,Non-Compete,99,23
+test,Non-Disparagement,22,7
+test,Non-Transferable License,76,22
+test,Notice Period To Terminate Renewal,38,16
+test,Parties,176,102
+test,Post-Termination Services,135,29
+test,Price Restrictions,0,0
+test,Renewal Term,61,26
+test,Revenue/Profit Sharing,137,35
+test,Rofr/Rofo/Rofn,78,17
+test,Source Code Escrow,5,1
+test,Termination For Convenience,74,29
+test,Third Party Beneficiary,24,6
+test,Uncapped Liability,34,13
+test,Unlimited/All-You-Can-Eat-License,8,3
+test,Volume Restriction,51,17
+test,Warranty Duration,32,10

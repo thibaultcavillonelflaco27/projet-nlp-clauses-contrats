@@ -1,0 +1,4 @@
+split,contracts,windows,positive_windows,negative_windows,windows_with_multiple_labels
+train,346,18746,7781,10965,3271
+validation,62,3395,1337,2058,560
+test,102,4762,2066,2696,895

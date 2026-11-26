@@ -51,6 +51,12 @@ python -m ipykernel install --prefix "$PWD/.venv" --name cuad_local --display-na
 jupyter notebook
 ```
 
+## Exemples TF-IDF + SVM
+
+Le notebook [`03_preparation_tfidf_svm.ipynb`](notebooks/03_preparation_tfidf_svm.ipynb) et [`src/examples.py`](src/examples.py) associent les fenêtres aux 41 catégories CUAD. Une fenêtre est positive pour une catégorie dès qu’elle recoupe un passage annoté ; une fenêtre peut avoir plusieurs étiquettes. Les exemples textuels dérivés sont enregistrés localement dans `data/processed/tfidf_windows.jsonl.gz`, et ne sont pas envoyés sur GitHub.
+
+La partition CUAD d’entraînement a été séparée par contrat en **346 contrats pour l’entraînement et 62 pour la validation** ; les **102 contrats de test** officiels restent isolés. Cela donne 18 746 fenêtres d’entraînement, 3 395 de validation et 4 762 de test. Les 41 catégories sont présentes en train et en validation ; **Price Restrictions n’a aucun exemple positif dans le test officiel**, donc sa performance test ne pourra pas être mesurée sur ce split. Les tableaux récapitulatifs sont dans `results/tfidf_examples_splits.csv` et `results/tfidf_examples_par_categorie.csv`.
+
 ## Entrée et sortie
 
 - Entrée : texte complet d’un contrat.
