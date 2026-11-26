@@ -12,7 +12,11 @@ Dans quelle mesure une méthode classique de classification et un modèle Transf
 
 ## Données
 
-CUAD (Contract Understanding Atticus Dataset) contient 510 contrats commerciaux anglophones et plus de 13 000 annotations réparties sur 41 catégories. Le corpus fournit les contrats en texte ainsi que des passages annotés par paragraphe et catégorie. Les 41 catégories sont le périmètre initial ; leurs fréquences seront examinées avant l’entraînement.
+CUAD (Contract Understanding Atticus Dataset) contient 510 contrats commerciaux anglophones et 41 catégories. L’archive officielle a été téléchargée dans `data/raw/cuad/` ; elle fournit `CUADv1.json`, `train_separate_questions.json` et `test.json`.
+
+L’exploration initiale de `CUADv1.json` donne 20 910 paires contrat-catégorie et 13 823 passages annotés. Parmi ces paires, 2 605 ont plusieurs passages réponse. Le nombre de passages annotés va de 27 à 777 selon la catégorie, donc les classes sont déséquilibrées. On conserve les 41 catégories comme périmètre initial et on analysera les classes rares séparément. Les partitions fournies contiennent 408 contrats d’entraînement et 102 contrats de test.
+
+Chaque contrat est représenté par un seul grand contexte, de 645 à 338 211 caractères (109 à 47 733 mots dans les données inspectées). Les passages annotés font en moyenne 41 mots ; le plus long en fait 479. Il faudra segmenter les contrats en fenêtres chevauchantes avant d’entraîner les modèles, puis vérifier au tokenizer que chaque passage réponse peut être couvert par une fenêtre.
 
 Sources :
 - Page CUAD : https://www.atticusprojectai.org/cuad/
@@ -25,20 +29,21 @@ Sources :
 
 - Entrée : texte complet d’un contrat.
 - Sortie : un ou plusieurs passages repérés, chacun associé à une ou plusieurs catégories.
-- La méthode classique peut renvoyer un paragraphe candidat ; le Transformer vise une délimitation plus fine. L’évaluation mesurera le recouvrement avec les passages annotés.
+- Les contrats entiers seront segmentés en fenêtres candidates avec leurs offsets d’origine.
+- La méthode classique renverra une fenêtre candidate ; le Transformer visera une délimitation plus fine. L’évaluation mesurera le recouvrement avec les passages annotés.
 
 ## Méthodes à comparer
 
-1. Référence classique : découper chaque contrat en paragraphes, représenter les paragraphes avec TF-IDF, puis utiliser des SVM linéaires en stratégie un-contre-tous pour prédire zéro, une ou plusieurs catégories.
-2. Approche Transformer : adapter LegalBERT à l’extraction de réponses. Pour chaque paragraphe et catégorie, le modèle prédit le passage correspondant, ou aucun passage si la catégorie est absente.
+1. Référence classique : découper chaque contrat en fenêtres candidates, représenter celles-ci avec TF-IDF, puis utiliser des SVM linéaires en stratégie un-contre-tous pour prédire zéro, une ou plusieurs catégories. La sortie est la fenêtre candidate et ses étiquettes.
+2. Approche Transformer : adapter LegalBERT à l’extraction de réponses. Pour chaque fenêtre et catégorie, le modèle prédit le passage correspondant, ou aucun passage si la catégorie est absente. La sortie est ainsi délimitée plus finement.
 
-Les passages multiples et les paragraphes trop longs pour la fenêtre du modèle seront pris en compte à l’inspection du corpus. Les offsets devront être conservés pendant le nettoyage et le découpage.
+Cette comparaison respecte les annotations CUAD, organisées par contrat et catégorie avec zéro, un ou plusieurs passages de réponse. Les fenêtres devront conserver les offsets et se chevaucher assez pour couvrir les réponses. Le pas et la taille seront fixés après vérification avec le tokenizer du modèle.
 
 ## Préparation et évaluation
 
-1. Inspecter le schéma, les catégories, leur fréquence, les longueurs des contrats et des passages, ainsi que les paragraphes sans réponse annotée.
+1. Inspecter le schéma des données, les catégories, leurs fréquences, les longueurs des contrats et des passages. Cette exploration initiale est faite ; ses statistiques sont consignées ci-dessus.
 2. Nettoyer les espaces et sauts de ligne en préservant les offsets, la ponctuation, les numéros de section et les négations.
-3. Utiliser les partitions CUAD séparées par contrat ; prélever la validation uniquement dans l’entraînement afin de garder le test hors de l’ajustement des modèles.
+3. Utiliser les partitions fournies par CUAD, séparées par contrat, et prélever une validation uniquement dans l’entraînement afin de garder le test hors de l’ajustement des modèles.
 4. Comparer précision, rappel et F1 au niveau des passages et des catégories, rapporter l’accord exact des bornes comme mesure stricte, puis analyser les erreurs par classe.
 5. Rapporter les limites dues aux classes rares, aux contrats longs et au domaine anglophone.
 
