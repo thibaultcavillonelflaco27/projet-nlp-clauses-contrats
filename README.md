@@ -35,6 +35,22 @@ Les fréquences par catégorie et les longueurs des contrats sont visualisées c
 
 ![Distribution de la longueur des contrats](results/figures/cuad_longueur_contrats.png)
 
+## Découpage en fenêtres
+
+Le notebook [`02_decoupage_fenetres.ipynb`](notebooks/02_decoupage_fenetres.ipynb) et le module [`src/windowing.py`](src/windowing.py) découpent les contrats avec le tokenizer rapide LegalBERT, tout en conservant les offsets de caractères d’origine. Le premier réglage testé est **400 tokens par fenêtre avec 200 tokens de chevauchement**. La plus longue question CUAD compte 99 tokens ; avec les trois tokens spéciaux d’une paire BERT, une entrée question-contexte reste donc à 502 tokens, sous la limite de 512 configurée pour [LegalBERT](https://huggingface.co/nlpaueb/legal-bert-base-uncased/blob/main/config.json).
+
+Sur les 13 823 passages annotés, 13 685 (99,0 %) sont intégralement contenus dans au moins une fenêtre. Les 138 passages restants, dont 39 dépassent 400 tokens, sont conservés dans l’analyse des limites. Le découpage produit 26 903 fenêtres (52,8 par contrat en moyenne). Les couvertures par catégorie sont dans `results/coverage_fenetres_par_categorie.csv`, avec deux graphiques dans `results/figures/`.
+
+Pour reproduire localement, activer l’environnement du dépôt, installer `requirements.txt`, puis enregistrer un noyau Jupyter dédié avant d’ouvrir le notebook :
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m ipykernel install --prefix "$PWD/.venv" --name cuad_local --display-name "Python (CUAD projet)"
+jupyter notebook
+```
+
 ## Entrée et sortie
 
 - Entrée : texte complet d’un contrat.

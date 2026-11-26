@@ -1,0 +1,42 @@
+category,annotated_spans,covered_spans,max_answer_tokens,coverage
+Affiliate License-Licensor,69,62,504,0.8985507246376812
+Irrevocable Or Perpetual License,165,156,504,0.9454545454545454
+Non-Disparagement,65,62,388,0.9538461538461539
+Source Code Escrow,66,63,947,0.9545454545454546
+Affiliate License-Licensee,115,111,504,0.9652173913043478
+License Grant,777,757,515,0.9742599742599742
+Post-Termination Services,450,439,379,0.9755555555555555
+Competitive Restriction Exception,125,122,632,0.976
+Minimum Commitment,424,414,1178,0.9764150943396226
+Non-Compete,259,253,536,0.9768339768339769
+Covenant Not To Sue,173,169,457,0.976878612716763
+Revenue/Profit Sharing,418,409,566,0.9784688995215312
+Non-Transferable License,298,292,515,0.9798657718120806
+Ip Ownership Assignment,318,312,420,0.9811320754716981
+Rofr/Rofo/Rofn,367,361,518,0.9836512261580381
+Exclusivity,410,404,440,0.9853658536585366
+Renewal Term,210,208,586,0.9904761904761905
+Insurance,560,555,442,0.9910714285714286
+Cap On Liability,672,666,379,0.9910714285714286
+Joint Ip Ownership,115,114,292,0.991304347826087
+Liquidated Damages,121,120,313,0.9917355371900827
+Termination For Convenience,246,244,397,0.991869918699187
+Change Of Control,253,251,515,0.9920948616600791
+Uncapped Liability,167,166,341,0.9940119760479041
+Warranty Duration,176,175,471,0.9943181818181818
+Anti-Assignment,654,652,439,0.9969418960244648
+Expiration Date,467,466,304,0.9978586723768736
+Audit Rights,643,642,387,0.9984447900466563
+No-Solicit Of Customers,58,58,216,1.0
+Notice Period To Terminate Renewal,122,122,221,1.0
+Parties,2554,2554,97,1.0
+Price Restrictions,27,27,220,1.0
+Most Favored Nation,38,38,221,1.0
+Volume Restriction,171,171,270,1.0
+Governing Law,464,464,173,1.0
+Agreement Date,476,476,48,1.0
+Third Party Beneficiary,39,39,145,1.0
+Effective Date,447,447,144,1.0
+Unlimited/All-You-Can-Eat-License,32,32,227,1.0
+No-Solicit Of Employees,91,91,269,1.0
+Document Name,521,521,21,1.0
