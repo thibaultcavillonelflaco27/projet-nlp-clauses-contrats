@@ -1,56 +1,54 @@
 # Repérage automatique de clauses dans des contrats
 
-## Sujet
+## Sujet et objectif
 
 Repérer et étiqueter automatiquement les passages correspondant à des catégories de clauses dans des contrats commerciaux anglophones.
+
+La clause importante est définie ici comme l’une des 41 catégories présentes dans CUAD. Le système sert à localiser ces clauses pour faciliter la revue d’un contrat ; il ne juge pas leur risque ni leur validité juridique.
 
 ## Problématique
 
 Dans quelle mesure une méthode classique de classification et un modèle Transformer peuvent-ils retrouver les passages pertinents et leur catégorie dans un contrat commercial ?
 
-Dans ce projet, une « clause importante » désigne l’une des catégories définies par le jeu de données CUAD. Le système aide à localiser ces clauses ; il n’évalue pas leur risque ni leur validité juridique.
+## Données
 
-## Corpus prévu
-
-CUAD (Contract Understanding Atticus Dataset) : 510 contrats commerciaux anglophones, annotés sur 41 catégories de clauses. Les catégories seront toutes prises comme périmètre initial. Leur fréquence et leur déséquilibre seront examinés avant l’entraînement.
+CUAD (Contract Understanding Atticus Dataset) contient 510 contrats commerciaux anglophones et plus de 13 000 annotations réparties sur 41 catégories. Le corpus fournit les contrats en texte ainsi que des passages annotés par paragraphe et catégorie. Les 41 catégories sont le périmètre initial ; leurs fréquences seront examinées avant l’entraînement.
 
 Sources :
+- Page CUAD : https://www.atticusprojectai.org/cuad/
+- Fiche et formats : https://huggingface.co/datasets/theatticusproject/cuad
+- Dépôt officiel : https://github.com/The-Atticus-Project/cuad
+- Article CUAD, NeurIPS 2021 : https://arxiv.org/abs/2103.06268
+- Article LegalBERT : https://arxiv.org/abs/2010.02559
 
-- [Page du jeu de données CUAD](https://www.atticusprojectai.org/cuad/)
-- [Fiche et formats du corpus](https://huggingface.co/datasets/theatticusproject/cuad)
-- [Dépôt officiel CUAD](https://github.com/The-Atticus-Project/cuad)
-- [Article CUAD (NeurIPS 2021)](https://arxiv.org/abs/2103.06268)
-- [LegalBERT](https://arxiv.org/abs/2010.02559)
+## Entrée et sortie
 
-## Entrée et sortie visées
-
-- Entrée : le texte d’un contrat entier.
+- Entrée : texte complet d’un contrat.
 - Sortie : un ou plusieurs passages repérés, chacun associé à une ou plusieurs catégories.
-- Les deux méthodes peuvent produire des délimitations de précision différente ; l’évaluation mesurera leur recouvrement avec les passages annotés.
+- La méthode classique peut renvoyer un paragraphe candidat ; le Transformer vise une délimitation plus fine. L’évaluation mesurera le recouvrement avec les passages annotés.
 
 ## Méthodes à comparer
 
-1. **Référence classique** : découper chaque contrat en paragraphes, représenter ceux-ci avec TF-IDF, puis utiliser des SVM linéaires en stratégie un-contre-tous pour prédire zéro, une ou plusieurs catégories. La sortie est le paragraphe candidat et ses étiquettes.
-2. **Approche Transformer** : adapter un modèle LegalBERT à l’extraction de réponses. Pour chaque paragraphe et catégorie, le modèle prédit le passage correspondant, ou aucun passage si la catégorie est absente. La sortie est ainsi délimitée plus finement.
+1. Référence classique : découper chaque contrat en paragraphes, représenter les paragraphes avec TF-IDF, puis utiliser des SVM linéaires en stratégie un-contre-tous pour prédire zéro, une ou plusieurs catégories.
+2. Approche Transformer : adapter LegalBERT à l’extraction de réponses. Pour chaque paragraphe et catégorie, le modèle prédit le passage correspondant, ou aucun passage si la catégorie est absente.
 
-Cette comparaison respecte les annotations CUAD, organisées par paragraphe et par catégorie avec les passages de réponse. Il faudra vérifier comment les passages multiples et les paragraphes dépassant la longueur maximale du modèle sont représentés, puis adapter le découpage en conservant les offsets.
+Les passages multiples et les paragraphes trop longs pour la fenêtre du modèle seront pris en compte à l’inspection du corpus. Les offsets devront être conservés pendant le nettoyage et le découpage.
 
-## Préparation et évaluation prévues
+## Préparation et évaluation
 
-1. Inspecter le schéma des données, les catégories, le nombre d’annotations par catégorie, la longueur des contrats et des passages.
+1. Inspecter le schéma, les catégories, leur fréquence, les longueurs des contrats et des passages, ainsi que les paragraphes sans réponse annotée.
 2. Nettoyer les espaces et sauts de ligne en préservant les offsets, la ponctuation, les numéros de section et les négations.
-3. Utiliser le split d’entraînement/test de CUAD, séparé par contrat, et prélever une validation uniquement dans l’entraînement. Ainsi, aucun contrat de test ne participe à l’ajustement des modèles ou des seuils.
-4. Comparer précision, rappel et F1 au niveau des tokens/passages et des catégories. Rapporter aussi l’accord exact des bornes comme mesure stricte, puis analyser les erreurs par classe.
-5. Rapporter les résultats par catégorie et les limites dues aux classes rares, aux contrats longs et au domaine anglophone.
+3. Utiliser les partitions CUAD séparées par contrat ; prélever la validation uniquement dans l’entraînement afin de garder le test hors de l’ajustement des modèles.
+4. Comparer précision, rappel et F1 au niveau des passages et des catégories, rapporter l’accord exact des bornes comme mesure stricte, puis analyser les erreurs par classe.
+5. Rapporter les limites dues aux classes rares, aux contrats longs et au domaine anglophone.
 
-## Environnement prévu
+## Environnement
 
-Python, Jupyter/Google Colab, scikit-learn et Hugging Face Transformers. Colab est disponible pour l’entraînement du Transformer ; le Mac M2 peut servir au prétraitement et aux essais plus légers.
+Python, Jupyter ou Google Colab, scikit-learn et Hugging Face Transformers. Google Colab est disponible pour l’entraînement du Transformer ; le Mac M2 peut servir au prétraitement et aux essais plus légers.
 
-## Structure de travail envisagée
+## Organisation prévue
 
-- `notebooks/` : exploration, préparation, expériences et évaluation.
-- `src/` : fonctions réutilisables de chargement, prétraitement et métriques.
-- `data/` : données locales ignorées par Git si un dépôt est créé.
-- `report/` : rapport final.
-
+- notebooks/ : exploration, préparation, expériences et évaluation.
+- src/ : chargement, prétraitement et métriques réutilisables.
+- data/ : données locales, à exclure du dépôt Git.
+- report/ : rapport final.
