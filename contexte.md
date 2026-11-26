@@ -1,0 +1,124 @@
+# Contexte du projet NLP — CUAD
+
+**Document de reprise pour le groupe**  
+**État au 26 novembre 2026**
+
+## Résumé rapide
+
+Le projet porte sur le **repérage automatique de clauses importantes dans des contrats commerciaux anglophones**, à partir du jeu de données CUAD. Le système doit proposer des passages et leurs catégories, sans évaluer le risque juridique ni donner un avis légal.
+
+Le dépôt privé est : <https://github.com/thibaultcavillonelflaco27/projet-nlp-clauses-contrats>.
+
+Le corpus a été téléchargé et exploré localement. Un pipeline reproductible découpe les contrats en fenêtres de texte, conserve les offsets vers les contrats d’origine et prépare des exemples multi-étiquettes pour le modèle de référence TF-IDF + SVM. **Aucun modèle n’a encore été entraîné ou évalué** : les résultats de performance restent à produire.
+
+## Sujet et objectifs convenus
+
+- Langue et domaine : contrats commerciaux en anglais.
+- Données : CUAD, en conservant initialement ses 41 catégories.
+- Entrée visée : contrat complet.
+- Sortie visée : un ou plusieurs passages candidats, associés à une ou plusieurs catégories de clauses.
+- Limite fonctionnelle : le système localise les clauses ; il ne décide pas si elles sont risquées, valides ou juridiquement importantes dans un cas particulier.
+- Comparaison prévue :
+  1. une référence classique TF-IDF avec classifieurs SVM linéaires, qui étiquettent des fenêtres candidates ;
+  2. une approche Transformer fondée sur LegalBERT et l’extraction de passages, à préciser et implémenter.
+- Évaluation prévue : précision, rappel et F1 par catégorie et au niveau des passages, avec une mesure stricte des bornes et une mesure tenant compte du recouvrement. Les erreurs et les catégories rares devront être analysées.
+
+## Corpus et constats observés
+
+CUAD contient 510 contrats et 41 catégories. L’exploration a relevé :
+
+- 20 910 paires contrat-catégorie ;
+- 13 823 passages de réponse annotés, dont 2 605 paires contrat-catégorie ont plusieurs passages ;
+- de 27 à 777 passages annotés selon la catégorie, donc une forte inégalité de support ;
+- un seul très long contexte par contrat, plutôt que des paragraphes déjà découpés ;
+- contrats de 109 à 47 733 mots (médiane d’environ 5 006 mots) ;
+- annotations de 40 tokens en médiane avec le tokenizer LegalBERT, mais quelques passages sont beaucoup plus longs.
+
+Les fichiers bruts CUAD **ne sont pas dans Git**. Ils sont ignorés par `.gitignore`, dans `data/raw/cuad/`. Les fichiers dérivés qui contiennent les textes des contrats le sont aussi, dans `data/processed/`. Un camarade ayant accès au dépôt devra télécharger ou recevoir CUAD séparément pour exécuter les notebooks.
+
+Sources du jeu de données :
+
+- CUAD : <https://www.atticusprojectai.org/cuad/>
+- Dépôt des données : <https://github.com/The-Atticus-Project/cuad>
+- Fiche des formats : <https://huggingface.co/datasets/theatticusproject/cuad>
+
+## Découpage en fenêtres
+
+Comme chaque contrat est un seul grand contexte, le projet utilise le tokenizer rapide `nlpaueb/legal-bert-base-uncased` pour créer des fenêtres alignées sur ses tokens, tout en conservant les offsets de caractères d’origine.
+
+Réglage initial retenu : **400 tokens de contexte, avec 200 tokens de chevauchement**. La longueur maximale observée d’une question CUAD est 99 tokens ; avec les trois tokens spéciaux d’une paire BERT, cela donne au plus 502 tokens, sous la limite de 512 de la configuration LegalBERT.
+
+Résultats mesurés :
+
+- 26 903 fenêtres produites, environ 52,8 par contrat ;
+- 13 685 réponses sur 13 823 (99,0 %) entièrement contenues dans une même fenêtre ;
+- 138 réponses ne tiennent pas entièrement dans une fenêtre ; 39 réponses dépassent 400 tokens.
+
+Les réponses non couvertes doivent rester signalées dans l’évaluation. Il ne faut pas les supprimer silencieusement.
+
+## Exemples préparés pour TF-IDF + SVM
+
+Une fenêtre est positive pour une catégorie dès qu’elle recoupe au moins un passage CUAD étiqueté avec cette catégorie. Les fenêtres peuvent donc avoir plusieurs étiquettes. Un passage qui chevauche une frontière peut rendre positives deux fenêtres voisines ; le classifieur produit des candidats, pas des bornes exactes. Il faudra regrouper ou traiter les candidats voisins lors de l’inférence et de l’évaluation.
+
+La partition train officielle de CUAD (408 contrats) a été divisée au niveau contrat, avec graine 42 :
+
+| Partition | Contrats | Fenêtres | Fenêtres positives (au moins une catégorie) | Fenêtres négatives |
+|---|---:|---:|---:|---:|
+| Entraînement | 346 | 18 746 | 7 781 | 10 965 |
+| Validation | 62 | 3 395 | 1 337 | 2 058 |
+| Test officiel | 102 | 4 762 | 2 066 | 2 696 |
+| **Total** | **510** | **26 903** | **11 184** | **15 719** |
+
+Les contrats sont disjoints entre les trois partitions. Les 41 catégories sont présentes en train et en validation. **Price Restrictions n’a aucun exemple positif dans le test officiel** ; une métrique test par classe ne sera donc pas calculable pour cette catégorie sur cette partition.
+
+Le notebook de préparation produit localement `data/processed/tfidf_windows.jsonl.gz`, qui contient le texte des fenêtres et leurs étiquettes. Le contenu n’est pas versionné. Il prépare aussi les matrices de labels `y_train`, `y_validation` et `y_test` de taille 41 colonnes, prêtes pour des classifieurs one-vs-rest.
+
+## Contenu du dépôt
+
+- `README.md` : sujet, choix initiaux et constats.
+- `requirements.txt` : dépendances Python prévues pour le projet.
+- `notebooks/01_exploration_CUAD.ipynb` : exploration du corpus et graphiques.
+- `notebooks/02_decoupage_fenetres.ipynb` : contrôle de longueur et couverture des réponses.
+- `notebooks/03_preparation_tfidf_svm.ipynb` : production des exemples étiquetés et splits.
+- `src/windowing.py` : découpage avec offsets d’origine.
+- `src/examples.py` : étiquetage des fenêtres par recouvrement avec les annotations.
+- `results/` : tableaux récapitulatifs et figures suivis par Git.
+- `data/raw/cuad/` et `data/processed/` : données locales ignorées par Git.
+
+Les notebooks ont été exécutés ici. Le notebook 03 a généré 26 903 exemples ; le texte traité est local. Le dépôt est sur la branche `main`, synchronisée avec `origin/main` au dernier commit.
+
+## Reproduire la préparation
+
+Depuis la racine du dépôt, après avoir placé les fichiers CUAD attendus dans `data/raw/cuad/` :
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m ipykernel install --prefix "$PWD/.venv" --name cuad_local --display-name "Python (CUAD projet)"
+jupyter notebook
+```
+
+Ouvrir les notebooks dans l’ordre 01, 02, puis 03. Le tokenizer LegalBERT doit pouvoir être téléchargé depuis Hugging Face au premier lancement, à moins qu’il soit déjà en cache.
+
+## État d’avancement
+
+**Estimation globale : environ 35–40 % du projet.** C’est une estimation par jalons, pas une note : le sujet, les données, l’exploration et une première préparation de données sont faits, mais les expériences NLP et le rapport représentent encore une grande part du travail.
+
+| Partie attendue | État | Commentaire |
+|---|---|---|
+| Choisir le thème et la tâche | Fait | Sujet, corpus et sortie cible définis. |
+| Préparer les données | Bien avancé | Exploration, fenêtrage, étiquettes et splits préparés. |
+| Première approche NLP | À faire | Ajuster vectorisation TF-IDF, entraîner les SVM et régler les décisions sur validation. |
+| Deuxième approche différente | À faire | Implémenter l’approche LegalBERT/extraction et choisir le protocole d’entraînement. |
+| Comparer et évaluer | À faire | Calculer les métriques et analyser les erreurs sans utiliser le test pour les choix de modèle. |
+| Rapport final | À faire | Décrire données, méthodes, expériences, résultats, limites et répartition du travail. |
+
+### Prochaines étapes recommandées
+
+1. Entraîner une première version TF-IDF + SVM sur les 18 746 fenêtres d’entraînement.
+2. Choisir les paramètres TF-IDF et la stratégie de pondération des classes à partir de la validation ; documenter les catégories peu représentées.
+3. Décider comment consolider les fenêtres positives voisines et définir les métriques de passage avant de comparer les méthodes.
+4. Implémenter l’approche Transformer sur une configuration adaptée au temps et au matériel disponibles (Google Colab est prévu pour les essais plus lourds).
+5. Comparer les deux approches sur la validation, puis exécuter une seule évaluation finale sur le test tenu à l’écart.
+6. Rédiger le rapport et ajouter les figures et tableaux finaux au dépôt.
