@@ -1,7 +1,7 @@
 # Contexte du projet NLP — CUAD
 
 **Document de reprise pour le groupe**  
-**État au 26 novembre 2026**
+**État au 27 novembre 2026**
 
 ## Résumé rapide
 
@@ -9,7 +9,7 @@ Le projet porte sur le **repérage automatique de clauses importantes dans des c
 
 Le dépôt privé est : <https://github.com/thibaultcavillonelflaco27/projet-nlp-clauses-contrats>.
 
-Le corpus a été téléchargé et exploré localement. Un pipeline reproductible découpe les contrats en fenêtres de texte, conserve les offsets vers les contrats d’origine et prépare des exemples multi-étiquettes pour le modèle de référence TF-IDF + SVM. **Aucun modèle n’a encore été entraîné ou évalué** : les résultats de performance restent à produire.
+Le corpus a été téléchargé et exploré localement. Un pipeline reproductible découpe les contrats en fenêtres de texte, conserve les offsets vers les contrats d’origine et prépare des exemples multi-étiquettes. Un premier SVM TF-IDF a maintenant été entraîné et évalué sur la validation au niveau des fenêtres. **Le test officiel n’a pas été évalué et l’approche Transformer reste à implémenter**.
 
 ## Sujet et objectifs convenus
 
@@ -73,6 +73,17 @@ Les contrats sont disjoints entre les trois partitions. Les 41 catégories sont 
 
 Le notebook de préparation produit localement `data/processed/tfidf_windows.jsonl.gz`, qui contient le texte des fenêtres et leurs étiquettes. Le contenu n’est pas versionné. Il prépare aussi les matrices de labels `y_train`, `y_validation` et `y_test` de taille 41 colonnes, prêtes pour des classifieurs one-vs-rest.
 
+## Première référence SVM (validation seulement)
+
+Le notebook `notebooks/05_entrainement_svm.ipynb` entraîne un `OneVsRestClassifier(LinearSVC(C=1, class_weight="balanced"))`. Il ajuste 41 classifieurs binaires sur le train puis règle un seul seuil global sur validation, en choisissant le seuil de F1 macro maximal parmi −1,0 à +1,0 par pas de 0,1.
+
+| Seuil | Précision micro | Rappel micro | F1 micro | F1 macro |
+|---:|---:|---:|---:|---:|
+| 0,0 (par défaut) | 0,769 | 0,526 | 0,624 | 0,497 |
+| −0,3 (réglé validation) | 0,610 | 0,657 | 0,633 | 0,550 |
+
+Ces chiffres sont **au niveau fenêtre** et ne mesurent pas les bornes exactes des clauses. Les fenêtres voisines n’ont pas encore été fusionnées avant évaluation. Des catégories rares ont des résultats faibles ; par exemple, `Most Favored Nation` ne compte que 2 fenêtres positives en validation. Le modèle, les scores et les prédictions restent localement dans `data/processed/`, exclus de Git. Le test officiel n’a pas été chargé par ce notebook.
+
 ## Contenu du dépôt
 
 - `README.md` : sujet, choix initiaux et constats.
@@ -80,6 +91,8 @@ Le notebook de préparation produit localement `data/processed/tfidf_windows.jso
 - `notebooks/01_exploration_CUAD.ipynb` : exploration du corpus et graphiques.
 - `notebooks/02_decoupage_fenetres.ipynb` : contrôle de longueur et couverture des réponses.
 - `notebooks/03_preparation_tfidf_svm.ipynb` : production des exemples étiquetés et splits.
+- `notebooks/04_vectorisation_tfidf.ipynb` : vocabulaire TF-IDF ajusté sur train et matrices sparse locales.
+- `notebooks/05_entrainement_svm.ipynb` : première référence SVM et résultats de validation.
 - `src/windowing.py` : découpage avec offsets d’origine.
 - `src/examples.py` : étiquetage des fenêtres par recouvrement avec les annotations.
 - `results/` : tableaux récapitulatifs et figures suivis par Git.
@@ -99,26 +112,25 @@ python -m ipykernel install --prefix "$PWD/.venv" --name cuad_local --display-na
 jupyter notebook
 ```
 
-Ouvrir les notebooks dans l’ordre 01, 02, puis 03. Le tokenizer LegalBERT doit pouvoir être téléchargé depuis Hugging Face au premier lancement, à moins qu’il soit déjà en cache.
+Ouvrir les notebooks dans l’ordre 01, 02, 03, 04, puis 05. Le tokenizer LegalBERT doit pouvoir être téléchargé depuis Hugging Face au premier lancement, à moins qu’il soit déjà en cache.
 
 ## État d’avancement
 
-**Estimation globale : environ 35–40 % du projet.** C’est une estimation par jalons, pas une note : le sujet, les données, l’exploration et une première préparation de données sont faits, mais les expériences NLP et le rapport représentent encore une grande part du travail.
+**Estimation globale : environ 40–45 % du projet.** C’est une estimation par jalons, pas une note : le sujet, les données, l’exploration, la préparation des exemples et une première référence SVM sont faits. Il reste à consolider l’évaluation de cette référence, implémenter et comparer le Transformer, puis rédiger le rapport.
 
 | Partie attendue | État | Commentaire |
 |---|---|---|
 | Choisir le thème et la tâche | Fait | Sujet, corpus et sortie cible définis. |
 | Préparer les données | Bien avancé | Exploration, fenêtrage, étiquettes et splits préparés. |
-| Première approche NLP | À faire | Ajuster vectorisation TF-IDF, entraîner les SVM et régler les décisions sur validation. |
+| Première approche NLP | Première référence faite | SVM TF-IDF entraîné ; seuil global réglé sur validation. Consolider les résultats par passage et comparer des paramètres. |
 | Deuxième approche différente | À faire | Implémenter l’approche LegalBERT/extraction et choisir le protocole d’entraînement. |
 | Comparer et évaluer | À faire | Calculer les métriques et analyser les erreurs sans utiliser le test pour les choix de modèle. |
 | Rapport final | À faire | Décrire données, méthodes, expériences, résultats, limites et répartition du travail. |
 
 ### Prochaines étapes recommandées
 
-1. Entraîner une première version TF-IDF + SVM sur les 18 746 fenêtres d’entraînement.
-2. Choisir les paramètres TF-IDF et la stratégie de pondération des classes à partir de la validation ; documenter les catégories peu représentées.
-3. Décider comment consolider les fenêtres positives voisines et définir les métriques de passage avant de comparer les méthodes.
-4. Implémenter l’approche Transformer sur une configuration adaptée au temps et au matériel disponibles (Google Colab est prévu pour les essais plus lourds).
-5. Comparer les deux approches sur la validation, puis exécuter une seule évaluation finale sur le test tenu à l’écart.
-6. Rédiger le rapport et ajouter les figures et tableaux finaux au dépôt.
+1. Consolider la référence SVM : comparer quelques paramètres TF-IDF et valeurs de `C` sur validation, et analyser les classes rares.
+2. Définir une fusion de fenêtres voisines et une évaluation au niveau des passages qui mesure le recouvrement avec CUAD.
+3. Implémenter l’approche Transformer sur une configuration adaptée au temps et au matériel disponibles (Google Colab est prévu pour les essais plus lourds).
+4. Comparer les approches sur validation, puis exécuter une seule évaluation finale sur le test tenu à l’écart.
+5. Rédiger le rapport et ajouter les figures et tableaux finaux au dépôt.

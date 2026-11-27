@@ -61,7 +61,13 @@ La partition CUAD d’entraînement a été séparée par contrat en **346 contr
 
 Le notebook [`04_vectorisation_tfidf.ipynb`](notebooks/04_vectorisation_tfidf.ipynb) applique une première configuration TF-IDF (unigrammes et bigrammes, vocabulaire plafonné à 100 000 termes). Le vectoriseur est ajusté uniquement sur les fenêtres d’entraînement ; validation et test sont transformés avec ce vocabulaire. Les matrices creuses contiennent 18 746 lignes train, 3 395 validation et 4 762 test, chacune avec 100 000 caractéristiques. La densité de la matrice train est de 0,313 %.
 
-Les matrices TF-IDF, matrices d’étiquettes et vocabulaire sauvegardés restent dans `data/processed/` et sont exclus de Git. Les statistiques suivies par Git sont dans `results/tfidf_vectorization_summary.csv`. Cette configuration sert de première référence ; aucun SVM n’est encore entraîné.
+Les matrices TF-IDF, matrices d’étiquettes et vocabulaire sauvegardés restent dans `data/processed/` et sont exclus de Git. Les statistiques suivies par Git sont dans `results/tfidf_vectorization_summary.csv`. Cette configuration sert de représentation initiale ; la première référence SVM est décrite dans la section suivante.
+
+## Premier modèle SVM — validation
+
+Le notebook [`05_entrainement_svm.ipynb`](notebooks/05_entrainement_svm.ipynb) entraîne un classifieur one-vs-rest composé de 41 `LinearSVC` (`C=1`, `class_weight="balanced"`). Sur la validation, au niveau des fenêtres, le F1 macro est de **0,497** au seuil par défaut 0 et de **0,550** avec le seuil global −0,30 choisi pour maximiser le F1 macro de validation. Au seuil réglé, le F1 micro est **0,633** (précision 0,610 ; rappel 0,657). Ces résultats ne sont pas des scores de localisation exacte des clauses : la fusion des fenêtres voisines et l’évaluation au niveau des passages restent à faire. Le test officiel n’a pas été utilisé pour ces choix.
+
+Les métriques globales sont dans `results/svm_validation_global_metrics.csv`, les résultats par catégorie dans `results/svm_validation_par_categorie.csv` et leur graphique dans `results/figures/svm_validation_f1_par_categorie.png`. Le modèle et les scores de validation sont dans `data/processed/`, en local et exclus de Git. Il s’agit d’une première référence, pas encore d’une comparaison optimisée.
 
 ## Entrée et sortie
 
