@@ -57,6 +57,12 @@ Le notebook [`03_preparation_tfidf_svm.ipynb`](notebooks/03_preparation_tfidf_sv
 
 La partition CUAD d’entraînement a été séparée par contrat en **346 contrats pour l’entraînement et 62 pour la validation** ; les **102 contrats de test** officiels restent isolés. Cela donne 18 746 fenêtres d’entraînement, 3 395 de validation et 4 762 de test. Les 41 catégories sont présentes en train et en validation ; **Price Restrictions n’a aucun exemple positif dans le test officiel**, donc sa performance test ne pourra pas être mesurée sur ce split. Les tableaux récapitulatifs sont dans `results/tfidf_examples_splits.csv` et `results/tfidf_examples_par_categorie.csv`.
 
+## Vectorisation TF-IDF
+
+Le notebook [`04_vectorisation_tfidf.ipynb`](notebooks/04_vectorisation_tfidf.ipynb) applique une première configuration TF-IDF (unigrammes et bigrammes, vocabulaire plafonné à 100 000 termes). Le vectoriseur est ajusté uniquement sur les fenêtres d’entraînement ; validation et test sont transformés avec ce vocabulaire. Les matrices creuses contiennent 18 746 lignes train, 3 395 validation et 4 762 test, chacune avec 100 000 caractéristiques. La densité de la matrice train est de 0,313 %.
+
+Les matrices TF-IDF, matrices d’étiquettes et vocabulaire sauvegardés restent dans `data/processed/` et sont exclus de Git. Les statistiques suivies par Git sont dans `results/tfidf_vectorization_summary.csv`. Cette configuration sert de première référence ; aucun SVM n’est encore entraîné.
+
 ## Entrée et sortie
 
 - Entrée : texte complet d’un contrat.
