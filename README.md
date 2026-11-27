@@ -69,6 +69,19 @@ Le notebook [`05_entrainement_svm.ipynb`](notebooks/05_entrainement_svm.ipynb) e
 
 Les métriques globales sont dans `results/svm_validation_global_metrics.csv`, les résultats par catégorie dans `results/svm_validation_par_categorie.csv` et leur graphique dans `results/figures/svm_validation_f1_par_categorie.png`. Le modèle et les scores de validation sont dans `data/processed/`, en local et exclus de Git. Il s’agit d’une première référence, pas encore d’une comparaison optimisée.
 
+## Comparaison de réglages SVM sur validation
+
+Le notebook [`06_comparaison_svm_validation.ipynb`](notebooks/06_comparaison_svm_validation.ipynb) compare trois variantes à la référence (`C=1` équilibré), avec le même TF-IDF. Les seuils sont réglés sur validation par F1 macro ; le test officiel n’est pas utilisé.
+
+| Réglage | Seuil retenu | F1 macro fenêtres | F1 micro fenêtres |
+|---|---:|---:|---:|
+| `C=1`, sans pondération | −0,5 | 0,557 | 0,640 |
+| `C=3`, pondération équilibrée | −0,4 | 0,555 | 0,631 |
+| `C=1`, pondération équilibrée (référence) | −0,3 | 0,550 | 0,633 |
+| `C=0,1`, pondération équilibrée | −0,1 | 0,519 | 0,598 |
+
+La configuration sans pondération est la meilleure de ce petit balayage, de peu. Elle est conservée comme choix provisoire pour la suite ; les mesures restent au niveau fenêtre. Le tableau complet se trouve dans `results/svm_validation_comparaison_reglages.csv` et le graphique dans `results/figures/svm_comparaison_reglages_validation.png`.
+
 ## Entrée et sortie
 
 - Entrée : texte complet d’un contrat.

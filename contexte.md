@@ -84,6 +84,19 @@ Le notebook `notebooks/05_entrainement_svm.ipynb` entraîne un `OneVsRestClassif
 
 Ces chiffres sont **au niveau fenêtre** et ne mesurent pas les bornes exactes des clauses. Les fenêtres voisines n’ont pas encore été fusionnées avant évaluation. Des catégories rares ont des résultats faibles ; par exemple, `Most Favored Nation` ne compte que 2 fenêtres positives en validation. Le modèle, les scores et les prédictions restent localement dans `data/processed/`, exclus de Git. Le test officiel n’a pas été chargé par ce notebook.
 
+## Réglages SVM comparés (validation seulement)
+
+Le notebook `notebooks/06_comparaison_svm_validation.ipynb` conserve le vocabulaire TF-IDF et compare `C=0.1`, `C=1` et `C=3`, avec ou sans pondération équilibrée. Pour chaque variante, il choisit le seuil global ayant le meilleur F1 macro sur validation.
+
+| Réglage | Seuil validation | F1 macro fenêtres | F1 micro fenêtres |
+|---|---:|---:|---:|
+| `C=1`, sans pondération | −0,5 | 0,557 | 0,640 |
+| `C=3`, équilibré | −0,4 | 0,555 | 0,631 |
+| `C=1`, équilibré | −0,3 | 0,550 | 0,633 |
+| `C=0.1`, équilibré | −0,1 | 0,519 | 0,598 |
+
+`C=1` sans pondération est la meilleure configuration testée, mais l’écart avec la référence est faible. On la retient provisoirement ; tous ces résultats mesurent encore la classification des fenêtres et le test officiel n’a pas été utilisé.
+
 ## Contenu du dépôt
 
 - `README.md` : sujet, choix initiaux et constats.
@@ -93,6 +106,7 @@ Ces chiffres sont **au niveau fenêtre** et ne mesurent pas les bornes exactes d
 - `notebooks/03_preparation_tfidf_svm.ipynb` : production des exemples étiquetés et splits.
 - `notebooks/04_vectorisation_tfidf.ipynb` : vocabulaire TF-IDF ajusté sur train et matrices sparse locales.
 - `notebooks/05_entrainement_svm.ipynb` : première référence SVM et résultats de validation.
+- `notebooks/06_comparaison_svm_validation.ipynb` : comparaison de C et de pondération sur validation.
 - `src/windowing.py` : découpage avec offsets d’origine.
 - `src/examples.py` : étiquetage des fenêtres par recouvrement avec les annotations.
 - `results/` : tableaux récapitulatifs et figures suivis par Git.
@@ -116,21 +130,20 @@ Ouvrir les notebooks dans l’ordre 01, 02, 03, 04, puis 05. Le tokenizer LegalB
 
 ## État d’avancement
 
-**Estimation globale : environ 40–45 % du projet.** C’est une estimation par jalons, pas une note : le sujet, les données, l’exploration, la préparation des exemples et une première référence SVM sont faits. Il reste à consolider l’évaluation de cette référence, implémenter et comparer le Transformer, puis rédiger le rapport.
+**Estimation globale : environ 45–50 % du projet.** C’est une estimation par jalons, pas une note : le sujet, les données, l’exploration, la préparation des exemples et une première référence SVM sont faits. Il reste à évaluer les fenêtres prédites au niveau des passages, implémenter et comparer le Transformer, puis rédiger le rapport.
 
 | Partie attendue | État | Commentaire |
 |---|---|---|
 | Choisir le thème et la tâche | Fait | Sujet, corpus et sortie cible définis. |
 | Préparer les données | Bien avancé | Exploration, fenêtrage, étiquettes et splits préparés. |
-| Première approche NLP | Première référence faite | SVM TF-IDF entraîné ; seuil global réglé sur validation. Consolider les résultats par passage et comparer des paramètres. |
+| Première approche NLP | Référence et réglages initiaux faits | SVM TF-IDF entraîné ; quelques valeurs de `C` et la pondération ont été comparées sur validation. Évaluation par passage encore à faire. |
 | Deuxième approche différente | À faire | Implémenter l’approche LegalBERT/extraction et choisir le protocole d’entraînement. |
 | Comparer et évaluer | À faire | Calculer les métriques et analyser les erreurs sans utiliser le test pour les choix de modèle. |
 | Rapport final | À faire | Décrire données, méthodes, expériences, résultats, limites et répartition du travail. |
 
 ### Prochaines étapes recommandées
 
-1. Consolider la référence SVM : comparer quelques paramètres TF-IDF et valeurs de `C` sur validation, et analyser les classes rares.
-2. Définir une fusion de fenêtres voisines et une évaluation au niveau des passages qui mesure le recouvrement avec CUAD.
-3. Implémenter l’approche Transformer sur une configuration adaptée au temps et au matériel disponibles (Google Colab est prévu pour les essais plus lourds).
-4. Comparer les approches sur validation, puis exécuter une seule évaluation finale sur le test tenu à l’écart.
-5. Rédiger le rapport et ajouter les figures et tableaux finaux au dépôt.
+1. Définir une fusion de fenêtres voisines et une évaluation au niveau des passages qui mesure le recouvrement avec CUAD.
+2. Implémenter l’approche Transformer sur une configuration adaptée au temps et au matériel disponibles (Google Colab est prévu pour les essais plus lourds).
+3. Comparer les approches sur validation, puis exécuter une seule évaluation finale sur le test tenu à l’écart.
+4. Rédiger le rapport et ajouter les figures et tableaux finaux au dépôt.
