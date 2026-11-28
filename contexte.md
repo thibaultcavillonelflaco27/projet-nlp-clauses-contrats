@@ -97,6 +97,16 @@ Le notebook `notebooks/06_comparaison_svm_validation.ipynb` conserve le vocabula
 
 `C=1` sans pondération est la meilleure configuration testée, mais l’écart avec la référence est faible. On la retient provisoirement ; tous ces résultats mesurent encore la classification des fenêtres et le test officiel n’a pas été utilisé.
 
+## Évaluation SVM au niveau des passages
+
+Le notebook `notebooks/07_evaluation_passages_svm.ipynb` applique le meilleur réglage SVM trouvé (C=1 sans pondération, seuil score −0,5), puis compare plusieurs seuils et règles de suppression de fenêtres redondantes sur validation seulement. Il calcule des métriques sur l’union des intervalles de caractères prédits et annotés, un rappel de passage quand au moins 50 % de l’annotation est couverte, et un F1 strict qui exige les mêmes bornes.
+
+| Réglage retenu sur validation | F1 caractères macro | F1 caractères micro | Passages couverts à ≥50 % | F1 bornes exactes |
+|---|---:|---:|---:|---:|
+| Seuil SVM 0,0, suppression des fenêtres ayant un chevauchement relatif ≥0,3 | 0,242 | 0,269 | 44,9 % | 0,000 |
+
+Le F1 strict nul est attendu avec un classifieur qui retourne des fenêtres de 400 tokens plutôt que les bornes fines des clauses. La suppression des fenêtres chevauchantes est une heuristique réglée sur validation ; elle peut aussi écarter deux clauses proches de même catégorie. La faible précision de localisation confirme l’intérêt de l’approche Transformer prévue. Le test officiel n’a pas été utilisé.
+
 ## Contenu du dépôt
 
 - `README.md` : sujet, choix initiaux et constats.
@@ -107,8 +117,10 @@ Le notebook `notebooks/06_comparaison_svm_validation.ipynb` conserve le vocabula
 - `notebooks/04_vectorisation_tfidf.ipynb` : vocabulaire TF-IDF ajusté sur train et matrices sparse locales.
 - `notebooks/05_entrainement_svm.ipynb` : première référence SVM et résultats de validation.
 - `notebooks/06_comparaison_svm_validation.ipynb` : comparaison de C et de pondération sur validation.
+- `notebooks/07_evaluation_passages_svm.ipynb` : recouvrement des prédictions de fenêtres avec les annotations CUAD sur validation.
 - `src/windowing.py` : découpage avec offsets d’origine.
 - `src/examples.py` : étiquetage des fenêtres par recouvrement avec les annotations.
+- `src/postprocess.py` : suppression de fenêtres très chevauchantes et opérations sur intervalles.
 - `results/` : tableaux récapitulatifs et figures suivis par Git.
 - `data/raw/cuad/` et `data/processed/` : données locales ignorées par Git.
 
@@ -130,20 +142,20 @@ Ouvrir les notebooks dans l’ordre 01, 02, 03, 04, puis 05. Le tokenizer LegalB
 
 ## État d’avancement
 
-**Estimation globale : environ 45–50 % du projet.** C’est une estimation par jalons, pas une note : le sujet, les données, l’exploration, la préparation des exemples et une première référence SVM sont faits. Il reste à évaluer les fenêtres prédites au niveau des passages, implémenter et comparer le Transformer, puis rédiger le rapport.
+**Estimation globale : environ 45–50 % du projet.** C’est une estimation par jalons, pas une note : le sujet, les données, l’exploration, la préparation des exemples et une première référence SVM sont faits. Le SVM a maintenant une évaluation au niveau des caractères sur validation. Il reste à implémenter et comparer le Transformer, exécuter l’évaluation finale sur le test tenu à l’écart, puis rédiger le rapport.
 
 | Partie attendue | État | Commentaire |
 |---|---|---|
 | Choisir le thème et la tâche | Fait | Sujet, corpus et sortie cible définis. |
 | Préparer les données | Bien avancé | Exploration, fenêtrage, étiquettes et splits préparés. |
-| Première approche NLP | Référence et réglages initiaux faits | SVM TF-IDF entraîné ; quelques valeurs de `C` et la pondération ont été comparées sur validation. Évaluation par passage encore à faire. |
+| Première approche NLP | Référence et validation passage faites | SVM TF-IDF et réglages comparés ; recouvrement caractère et rappel de passage calculés sur validation. |
 | Deuxième approche différente | À faire | Implémenter l’approche LegalBERT/extraction et choisir le protocole d’entraînement. |
 | Comparer et évaluer | À faire | Calculer les métriques et analyser les erreurs sans utiliser le test pour les choix de modèle. |
 | Rapport final | À faire | Décrire données, méthodes, expériences, résultats, limites et répartition du travail. |
 
 ### Prochaines étapes recommandées
 
-1. Définir une fusion de fenêtres voisines et une évaluation au niveau des passages qui mesure le recouvrement avec CUAD.
-2. Implémenter l’approche Transformer sur une configuration adaptée au temps et au matériel disponibles (Google Colab est prévu pour les essais plus lourds).
-3. Comparer les approches sur validation, puis exécuter une seule évaluation finale sur le test tenu à l’écart.
+1. Implémenter l’approche Transformer pour extraire des passages plus précis, dans une configuration adaptée au temps et au matériel disponibles (Google Colab est prévu pour les essais plus lourds).
+2. Comparer les deux approches sur validation avec le même protocole de recouvrement.
+3. Exécuter une seule évaluation finale sur le test tenu à l’écart.
 4. Rédiger le rapport et ajouter les figures et tableaux finaux au dépôt.

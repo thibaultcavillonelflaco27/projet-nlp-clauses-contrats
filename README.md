@@ -82,6 +82,12 @@ Le notebook [`06_comparaison_svm_validation.ipynb`](notebooks/06_comparaison_svm
 
 La configuration sans pondération est la meilleure de ce petit balayage, de peu. Elle est conservée comme choix provisoire pour la suite ; les mesures restent au niveau fenêtre. Le tableau complet se trouve dans `results/svm_validation_comparaison_reglages.csv` et le graphique dans `results/figures/svm_comparaison_reglages_validation.png`.
 
+## Évaluation du recouvrement des clauses par le SVM
+
+Le notebook [`07_evaluation_passages_svm.ipynb`](notebooks/07_evaluation_passages_svm.ipynb) mesure le recouvrement des fenêtres candidates avec les passages CUAD sur validation. Il compare les fenêtres positives brutes à une suppression des doublons par chevauchement, puis calcule des métriques au niveau des caractères. Le meilleur réglage validation testé donne un F1 caractères macro de **0,242**, un F1 caractères micro de **0,269** et couvre au moins 50 % de **44,9 %** des passages annotés. Le F1 strict à bornes identiques est **0** : le SVM retourne des fenêtres trop larges pour localiser précisément les clauses. Ce résultat motive l’approche Transformer d’extraction de passages. Le test officiel reste intact.
+
+Les comparaisons sont dans `results/svm_validation_recouvrement_passages.csv`, les résultats par catégorie dans `results/svm_validation_recouvrement_par_categorie.csv` et le code de post-traitement dans `src/postprocess.py`.
+
 ## Entrée et sortie
 
 - Entrée : texte complet d’un contrat.
