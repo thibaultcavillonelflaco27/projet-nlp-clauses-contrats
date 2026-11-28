@@ -1,0 +1,83 @@
+split,category,answerable_examples,no_answer_examples
+train,Affiliate License-Licensee,70,346
+train,Affiliate License-Licensor,31,346
+train,Agreement Date,325,340
+train,Anti-Assignment,430,346
+train,Audit Rights,441,346
+train,Cap On Liability,481,346
+train,Change Of Control,172,346
+train,Competitive Restriction Exception,79,346
+train,Covenant Not To Sue,111,346
+train,Document Name,357,340
+train,Effective Date,313,344
+train,Exclusivity,277,346
+train,Expiration Date,327,345
+train,Governing Law,326,344
+train,Insurance,384,346
+train,Ip Ownership Assignment,211,346
+train,Irrevocable Or Perpetual License,114,346
+train,Joint Ip Ownership,81,346
+train,License Grant,522,346
+train,Liquidated Damages,83,346
+train,Minimum Commitment,293,345
+train,Most Favored Nation,34,346
+train,No-Solicit Of Customers,33,346
+train,No-Solicit Of Employees,60,346
+train,Non-Compete,154,345
+train,Non-Disparagement,48,346
+train,Non-Transferable License,208,346
+train,Notice Period To Terminate Renewal,86,346
+train,Parties,1736,336
+train,Post-Termination Services,300,346
+train,Price Restrictions,17,346
+train,Renewal Term,146,346
+train,Revenue/Profit Sharing,277,346
+train,Rofr/Rofo/Rofn,249,346
+train,Source Code Escrow,47,346
+train,Termination For Convenience,175,346
+train,Third Party Beneficiary,24,346
+train,Uncapped Liability,133,346
+train,Unlimited/All-You-Can-Eat-License,23,346
+train,Volume Restriction,115,346
+train,Warranty Duration,145,346
+validation,Affiliate License-Licensee,17,62
+validation,Affiliate License-Licensor,14,62
+validation,Agreement Date,58,60
+validation,Anti-Assignment,85,62
+validation,Audit Rights,96,62
+validation,Cap On Liability,69,62
+validation,Change Of Control,18,62
+validation,Competitive Restriction Exception,16,62
+validation,Covenant Not To Sue,16,62
+validation,Document Name,62,60
+validation,Effective Date,50,62
+validation,Exclusivity,52,62
+validation,Expiration Date,56,62
+validation,Governing Law,48,62
+validation,Insurance,56,62
+validation,Ip Ownership Assignment,41,62
+validation,Irrevocable Or Perpetual License,22,62
+validation,Joint Ip Ownership,19,62
+validation,License Grant,104,61
+validation,Liquidated Damages,14,62
+validation,Minimum Commitment,34,62
+validation,Most Favored Nation,1,62
+validation,No-Solicit Of Customers,10,62
+validation,No-Solicit Of Employees,13,62
+validation,Non-Compete,41,62
+validation,Non-Disparagement,2,62
+validation,Non-Transferable License,41,62
+validation,Notice Period To Terminate Renewal,18,62
+validation,Parties,275,59
+validation,Post-Termination Services,59,62
+validation,Price Restrictions,10,62
+validation,Renewal Term,32,62
+validation,Revenue/Profit Sharing,45,62
+validation,Rofr/Rofo/Rofn,44,62
+validation,Source Code Escrow,11,62
+validation,Termination For Convenience,28,62
+validation,Third Party Beneficiary,4,62
+validation,Uncapped Liability,17,62
+validation,Unlimited/All-You-Can-Eat-License,3,62
+validation,Volume Restriction,21,62
+validation,Warranty Duration,11,62

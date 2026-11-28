@@ -1,7 +1,7 @@
 # Contexte du projet NLP — CUAD
 
 **Document de reprise pour le groupe**  
-**État au 27 novembre 2026**
+**État au 28 novembre 2026**
 
 ## Résumé rapide
 
@@ -107,6 +107,19 @@ Le notebook `notebooks/07_evaluation_passages_svm.ipynb` applique le meilleur r�
 
 Le F1 strict nul est attendu avec un classifieur qui retourne des fenêtres de 400 tokens plutôt que les bornes fines des clauses. La suppression des fenêtres chevauchantes est une heuristique réglée sur validation ; elle peut aussi écarter deux clauses proches de même catégorie. La faible précision de localisation confirme l’intérêt de l’approche Transformer prévue. Le test officiel n’a pas été utilisé.
 
+## Préparation de l’approche LegalBERT question-réponse
+
+Le notebook `notebooks/08_preparation_legalbert_qa.ipynb` crée un exemple par réponse pouvant tenir dans une fenêtre et au plus un négatif sans réponse par question de contrat. Les exemples issus du test officiel ne sont pas générés.
+
+| Partition | Contrats | Exemples question-réponse | Avec réponse | Sans réponse | Réponses exclues car non contenues |
+|---|---:|---:|---:|---:|---:|
+| Train | 346 | 23 595 | 9 438 | 14 157 | 83 |
+| Validation | 62 | 4 167 | 1 633 | 2 534 | 26 |
+
+Les fichiers `.jsonl.gz` de train et validation (environ 8,9 Mo au total) contiennent les textes et restent localement dans `data/processed/`. Les réponses multiples d’une même catégorie peuvent partager une même paire question-fenêtre avec des cibles différentes ; l’inférence devra chercher plusieurs réponses candidates pour traiter ce cas. Le test est resté exclu.
+
+Le notebook `notebooks/09_finetuning_legalbert_colab.ipynb` est prêt pour le fine-tuning sur un GPU Colab. Un contrôle local de l’alignement tokenizer couvre les 11 071 réponses positives sans échec ; la paire question-contexte la plus longue observée fait 503 tokens sur une limite de 512. **Le fine-tuning n’a pas encore été exécuté** ; le modèle QA pré-entraîné initialisera sa tête de question-réponse avant l’apprentissage sur CUAD.
+
 ## Contenu du dépôt
 
 - `README.md` : sujet, choix initiaux et constats.
@@ -118,9 +131,12 @@ Le F1 strict nul est attendu avec un classifieur qui retourne des fenêtres de 4
 - `notebooks/05_entrainement_svm.ipynb` : première référence SVM et résultats de validation.
 - `notebooks/06_comparaison_svm_validation.ipynb` : comparaison de C et de pondération sur validation.
 - `notebooks/07_evaluation_passages_svm.ipynb` : recouvrement des prédictions de fenêtres avec les annotations CUAD sur validation.
+- `notebooks/08_preparation_legalbert_qa.ipynb` : préparation des exemples question-réponse, sans test.
+- `notebooks/09_finetuning_legalbert_colab.ipynb` : notebook de fine-tuning prévu pour un runtime GPU Colab.
 - `src/windowing.py` : découpage avec offsets d’origine.
 - `src/examples.py` : étiquetage des fenêtres par recouvrement avec les annotations.
 - `src/postprocess.py` : suppression de fenêtres très chevauchantes et opérations sur intervalles.
+- `src/qa_examples.py` : création des exemples positifs et négatifs pour le Transformer.
 - `results/` : tableaux récapitulatifs et figures suivis par Git.
 - `data/raw/cuad/` et `data/processed/` : données locales ignorées par Git.
 
@@ -142,20 +158,20 @@ Ouvrir les notebooks dans l’ordre 01, 02, 03, 04, puis 05. Le tokenizer LegalB
 
 ## État d’avancement
 
-**Estimation globale : environ 45–50 % du projet.** C’est une estimation par jalons, pas une note : le sujet, les données, l’exploration, la préparation des exemples et une première référence SVM sont faits. Le SVM a maintenant une évaluation au niveau des caractères sur validation. Il reste à implémenter et comparer le Transformer, exécuter l’évaluation finale sur le test tenu à l’écart, puis rédiger le rapport.
+**Estimation globale : environ 45–50 % du projet.** C’est une estimation par jalons, pas une note : le sujet, les données, l’exploration, la préparation des exemples et une première référence SVM sont faits. Le SVM a une évaluation au niveau des caractères sur validation, et les exemples ainsi que le notebook de fine-tuning LegalBERT sont préparés. Il reste à exécuter le fine-tuning sur Colab, comparer les approches, évaluer le test tenu à l’écart, puis rédiger le rapport.
 
 | Partie attendue | État | Commentaire |
 |---|---|---|
 | Choisir le thème et la tâche | Fait | Sujet, corpus et sortie cible définis. |
 | Préparer les données | Bien avancé | Exploration, fenêtrage, étiquettes et splits préparés. |
 | Première approche NLP | Référence et validation passage faites | SVM TF-IDF et réglages comparés ; recouvrement caractère et rappel de passage calculés sur validation. |
-| Deuxième approche différente | À faire | Implémenter l’approche LegalBERT/extraction et choisir le protocole d’entraînement. |
+| Deuxième approche différente | Données et notebook prêts | Exemples QA train/validation préparés ; fine-tuning sur GPU Colab et évaluation encore à faire. |
 | Comparer et évaluer | À faire | Calculer les métriques et analyser les erreurs sans utiliser le test pour les choix de modèle. |
 | Rapport final | À faire | Décrire données, méthodes, expériences, résultats, limites et répartition du travail. |
 
 ### Prochaines étapes recommandées
 
-1. Implémenter l’approche Transformer pour extraire des passages plus précis, dans une configuration adaptée au temps et au matériel disponibles (Google Colab est prévu pour les essais plus lourds).
-2. Comparer les deux approches sur validation avec le même protocole de recouvrement.
+1. Lancer le notebook LegalBERT dans Colab sur GPU en y téléversant les fichiers QA train/validation locaux.
+2. Implémenter le décodage de plusieurs réponses, régler le seuil sans-réponse sur validation et comparer avec le SVM sur les mêmes métriques de recouvrement.
 3. Exécuter une seule évaluation finale sur le test tenu à l’écart.
 4. Rédiger le rapport et ajouter les figures et tableaux finaux au dépôt.
