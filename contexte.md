@@ -118,7 +118,7 @@ Le notebook `notebooks/08_preparation_legalbert_qa.ipynb` crée un exemple par r
 
 Les fichiers `.jsonl.gz` de train et validation (environ 8,9 Mo au total) contiennent les textes et restent localement dans `data/processed/`. Les réponses multiples d’une même catégorie peuvent partager une même paire question-fenêtre avec des cibles différentes ; l’inférence devra chercher plusieurs réponses candidates pour traiter ce cas. Le test est resté exclu.
 
-Le notebook `notebooks/09_finetuning_legalbert_colab.ipynb` est prêt pour le fine-tuning sur un GPU Colab. Un contrôle local de l’alignement tokenizer couvre les 11 071 réponses positives sans échec ; la paire question-contexte la plus longue observée fait 503 tokens sur une limite de 512. **Le fine-tuning n’a pas encore été exécuté** ; le modèle QA pré-entraîné initialisera sa tête de question-réponse avant l’apprentissage sur CUAD.
+Le notebook `notebooks/09_finetuning_legalbert.ipynb` est prêt pour le fine-tuning sur le Mac M2 (PyTorch MPS) ou sur un GPU Colab (CUDA). Un contrôle local de l’alignement tokenizer couvre les 11 071 réponses positives sans échec ; la paire question-contexte la plus longue observée fait 503 tokens sur une limite de 512. **Le fine-tuning n’a pas encore été exécuté** ; le modèle QA pré-entraîné initialisera sa tête de question-réponse avant l’apprentissage sur CUAD.
 
 ## Contenu du dépôt
 
@@ -132,7 +132,7 @@ Le notebook `notebooks/09_finetuning_legalbert_colab.ipynb` est prêt pour le fi
 - `notebooks/06_comparaison_svm_validation.ipynb` : comparaison de C et de pondération sur validation.
 - `notebooks/07_evaluation_passages_svm.ipynb` : recouvrement des prédictions de fenêtres avec les annotations CUAD sur validation.
 - `notebooks/08_preparation_legalbert_qa.ipynb` : préparation des exemples question-réponse, sans test.
-- `notebooks/09_finetuning_legalbert_colab.ipynb` : notebook de fine-tuning prévu pour un runtime GPU Colab.
+- `notebooks/09_finetuning_legalbert.ipynb` : notebook de fine-tuning prévu pour Mac MPS ou Colab CUDA.
 - `src/windowing.py` : découpage avec offsets d’origine.
 - `src/examples.py` : étiquetage des fenêtres par recouvrement avec les annotations.
 - `src/postprocess.py` : suppression de fenêtres très chevauchantes et opérations sur intervalles.
