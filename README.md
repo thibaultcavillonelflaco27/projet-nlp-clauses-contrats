@@ -8,7 +8,7 @@ La clause importante est définie ici comme l’une des 41 catégories présente
 
 ## Problématique
 
-Dans quelle mesure une méthode classique de classification et un modèle Transformer peuvent-ils retrouver les passages pertinents et leur catégorie dans un contrat commercial ?
+Dans quelle mesure un classifieur classique, un Transformer extractif et un système RAG peuvent-ils retrouver et justifier les passages pertinents dans un contrat commercial ?
 
 ## Données
 
@@ -88,9 +88,17 @@ Le notebook [`07_evaluation_passages_svm.ipynb`](notebooks/07_evaluation_passage
 
 Les comparaisons sont dans `results/svm_validation_recouvrement_passages.csv`, les résultats par catégorie dans `results/svm_validation_recouvrement_par_categorie.csv` et le code de post-traitement dans `src/postprocess.py`.
 
+## LegalBERT et comparaison sur validation
+
+Le notebook [`09_finetuning_legalbert.ipynb`](notebooks/09_finetuning_legalbert.ipynb) a été exécuté dans Colab sur un GPU Tesla T4 pendant deux époques (23 521 exemples train, 4 152 validation). La validation loss est passée de 0,643 à 0,580. Le modèle a été sauvegardé dans Google Drive ; aucun poids n’est versionné dans Git.
+
+Le notebook [`10_evaluation_legalbert.ipynb`](notebooks/10_evaluation_legalbert.ipynb) évalue toutes les fenêtres des 62 contrats de validation et règle le seuil de réponse impossible ainsi que la NMS sur cette partition. Avec un seuil de 2,953125 et une NMS de 0,45, LegalBERT obtient un F1 caractères macro de **0,360**, un F1 micro de **0,346**, un rappel macro de passages couverts à 50 % de **69,3 %** et un F1 de bornes exactes de **0,280**. Le SVM de référence (seuil 0, NMS 0,3) obtient respectivement **0,242**, **0,269**, **44,9 %** et **0,000**.
+
+LegalBERT produit toutefois 4 042 passages candidats pour 1 659 passages annotés, ce qui signale encore des faux positifs. Ces métriques sont des résultats de validation — le seuil a été choisi dessus — et non une estimation finale indépendante. Le test officiel n’a pas été utilisé. Le tableau est dans `results/comparaison_svm_legalbert_validation.csv`.
+
 ## Préparation LegalBERT question-réponse
 
-Le notebook [`08_preparation_legalbert_qa.ipynb`](notebooks/08_preparation_legalbert_qa.ipynb) crée les exemples question-contexte pour LegalBERT. Il inclut un exemple positif par réponse qui tient entièrement dans une fenêtre, et au plus un négatif échantillonné par question de contrat. Résultat : 23 595 exemples train (9 438 positifs, 14 157 sans réponse) et 4 167 validation (1 633 positifs, 2 534 sans réponse). Le test est exclu. Les fichiers `legalbert_qa_train.jsonl.gz` et `legalbert_qa_validation.jsonl.gz` restent dans `data/processed/` ; ils contiennent le texte des contrats et ne sont pas versionnés.
+Le notebook [`08_preparation_legalbert_qa.ipynb`](notebooks/08_preparation_legalbert_qa.ipynb) crée les exemples question-contexte pour LegalBERT avec des fenêtres de 320 tokens et 160 tokens de chevauchement. Ce réglage couvre 98,1 % des passages CUAD ; le SVM conserve ses fenêtres de 400/200. Chaque réponse représentable fournit un exemple positif et chaque question de contrat reçoit au plus un négatif échantillonné. Résultat : 23 521 exemples train (9 350 positifs, 14 171 sans réponse) et 4 152 validation (1 615 positifs, 2 537 sans réponse). Le test est exclu. Les exemples et les 62 contrats complets de validation restent dans `data/processed/`, ignorés par Git, car ils contiennent le texte des contrats.
 
 Le notebook [`09_finetuning_legalbert.ipynb`](notebooks/09_finetuning_legalbert.ipynb) est préparé pour entraîner un modèle question-réponse LegalBERT soit sur le Mac M2 avec PyTorch MPS, soit dans Colab avec CUDA. Il utilise les fichiers train et validation produits par le notebook 08. Sur le Mac M2 de 8 Go, il démarre avec batch 1, accumulation de gradients et checkpointing, donc il peut prendre plus de temps ; Colab reste facultatif. L’entraînement n’a pas encore été lancé ; la tête QA sera initialisée puis apprise pendant le fine-tuning. Pour les passages annotés plus longs ou plusieurs réponses dans la même fenêtre, voir les limites décrites dans le notebook 08.
 

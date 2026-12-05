@@ -113,12 +113,18 @@ Le notebook `notebooks/08_preparation_legalbert_qa.ipynb` crée un exemple par r
 
 | Partition | Contrats | Exemples question-réponse | Avec réponse | Sans réponse | Réponses exclues car non contenues |
 |---|---:|---:|---:|---:|---:|
-| Train | 346 | 23 595 | 9 438 | 14 157 | 83 |
-| Validation | 62 | 4 167 | 1 633 | 2 534 | 26 |
+| Train | 346 | 23 521 | 9 350 | 14 171 | 171 |
+| Validation | 62 | 4 152 | 1 615 | 2 537 | 44 |
 
-Les fichiers `.jsonl.gz` de train et validation (environ 8,9 Mo au total) contiennent les textes et restent localement dans `data/processed/`. Les réponses multiples d’une même catégorie peuvent partager une même paire question-fenêtre avec des cibles différentes ; l’inférence devra chercher plusieurs réponses candidates pour traiter ce cas. Le test est resté exclu.
+Les fenêtres LegalBERT sont de 320 tokens avec 160 tokens de chevauchement ; elles couvrent 98,1 % des annotations (contre 99,0 % avec les fenêtres SVM de 400/200). Les fichiers QA et l’export des 62 contrats complets de validation restent dans `data/processed/` et sont ignorés par Git. Le test officiel n’est pas inclus.
 
-Le notebook `notebooks/09_finetuning_legalbert.ipynb` est prêt pour le fine-tuning sur le Mac M2 (PyTorch MPS) ou sur un GPU Colab (CUDA). Un contrôle local de l’alignement tokenizer couvre les 11 071 réponses positives sans échec ; la paire question-contexte la plus longue observée fait 503 tokens sur une limite de 512. **Le fine-tuning n’a pas encore été exécuté** ; le modèle QA pré-entraîné initialisera sa tête de question-réponse avant l’apprentissage sur CUAD.
+Le fine-tuning a été exécuté sur Colab (Tesla T4), pendant deux époques. La validation loss a diminué de 0,643 à 0,580. Le modèle est dans le Drive de l’étudiant et n’est pas versionné.
+
+Le notebook `notebooks/10_evaluation_legalbert.ipynb` applique le modèle à toutes les fenêtres des contrats de validation, puis choisit seuil de réponse impossible et NMS selon le F1 caractères macro. Résultats retenus : seuil 2,953125, NMS 0,45, F1 caractères macro 0,360, micro 0,346, rappel macro des passages couverts à 50 % 69,3 %, F1 bornes exactes 0,280. Sur la même validation, le meilleur SVM a 0,242, 0,269, 44,9 % et 0,000. LegalBERT produit 4 042 candidats pour 1 659 passages annotés, donc les faux positifs restent une limite. Comme les hyperparamètres sont réglés sur validation, ces résultats ne sont pas une estimation finale indépendante.
+
+## Méthode RAG proposée
+
+La professeure recommande d’ajouter une approche RAG, ce qui élargira la comparaison méthodologique. Le système indexera les passages d’un contrat, récupérera les plus pertinents pour une question de catégorie, puis demandera à un générateur de restituer une réponse appuyée par une citation exacte du contrat. On pourra comparer la recherche lexicale BM25 à la recherche dense et analyser séparément Recall@k, qualité d’extraction et fidélité des citations. La validation servira à cette étude ; le test restera tenu à l’écart jusqu’au protocole final.
 
 ## Contenu du dépôt
 
@@ -132,7 +138,8 @@ Le notebook `notebooks/09_finetuning_legalbert.ipynb` est prêt pour le fine-tun
 - `notebooks/06_comparaison_svm_validation.ipynb` : comparaison de C et de pondération sur validation.
 - `notebooks/07_evaluation_passages_svm.ipynb` : recouvrement des prédictions de fenêtres avec les annotations CUAD sur validation.
 - `notebooks/08_preparation_legalbert_qa.ipynb` : préparation des exemples question-réponse, sans test.
-- `notebooks/09_finetuning_legalbert.ipynb` : notebook de fine-tuning prévu pour Mac MPS ou Colab CUDA.
+- `notebooks/09_finetuning_legalbert.ipynb` : fine-tuning LegalBERT QA sur Colab.
+- `notebooks/10_evaluation_legalbert.ipynb` : évaluation des passages et comparaison SVM/LegalBERT sur validation.
 - `src/windowing.py` : découpage avec offsets d’origine.
 - `src/examples.py` : étiquetage des fenêtres par recouvrement avec les annotations.
 - `src/postprocess.py` : suppression de fenêtres très chevauchantes et opérations sur intervalles.
@@ -158,20 +165,21 @@ Ouvrir les notebooks dans l’ordre 01, 02, 03, 04, puis 05. Le tokenizer LegalB
 
 ## État d’avancement
 
-**Estimation globale : environ 45–50 % du projet.** C’est une estimation par jalons, pas une note : le sujet, les données, l’exploration, la préparation des exemples et une première référence SVM sont faits. Le SVM a une évaluation au niveau des caractères sur validation, et les exemples ainsi que le notebook de fine-tuning LegalBERT sont préparés. Il reste à exécuter le fine-tuning sur Colab, comparer les approches, évaluer le test tenu à l’écart, puis rédiger le rapport.
+Le socle expérimental comprend maintenant deux approches évaluées sur validation : TF-IDF + SVM et LegalBERT extractif. La prochaine extension est le RAG recommandé par l’enseignante ; restent ensuite l’analyse des erreurs, une évaluation finale sur le test tenu à l’écart et le rapport.
 
 | Partie attendue | État | Commentaire |
 |---|---|---|
 | Choisir le thème et la tâche | Fait | Sujet, corpus et sortie cible définis. |
 | Préparer les données | Bien avancé | Exploration, fenêtrage, étiquettes et splits préparés. |
 | Première approche NLP | Référence et validation passage faites | SVM TF-IDF et réglages comparés ; recouvrement caractère et rappel de passage calculés sur validation. |
-| Deuxième approche différente | Données et notebook prêts | Exemples QA train/validation préparés ; fine-tuning sur GPU Colab et évaluation encore à faire. |
-| Comparer et évaluer | À faire | Calculer les métriques et analyser les erreurs sans utiliser le test pour les choix de modèle. |
+| Deuxième approche différente | Fait | LegalBERT fine-tuné sur T4 et comparé au SVM sur validation. |
+| Troisième approche | À concevoir | Ajouter retrieval + génération, puis mesurer recherche et fidélité des citations. |
+| Comparer et évaluer | En cours | SVM et LegalBERT comparés sur validation ; analyser les erreurs puis tester le RAG. |
 | Rapport final | À faire | Décrire données, méthodes, expériences, résultats, limites et répartition du travail. |
 
 ### Prochaines étapes recommandées
 
-1. Lancer le notebook LegalBERT dans Colab sur GPU en y téléversant les fichiers QA train/validation locaux.
-2. Implémenter le décodage de plusieurs réponses, régler le seuil sans-réponse sur validation et comparer avec le SVM sur les mêmes métriques de recouvrement.
-3. Exécuter une seule évaluation finale sur le test tenu à l’écart.
-4. Rédiger le rapport et ajouter les figures et tableaux finaux au dépôt.
+1. Concevoir un RAG contractuel avec recherche BM25 ou dense, génération et citation textuelle exacte.
+2. Comparer les méthodes sur validation et analyser des erreurs/faux positifs.
+3. Geler les choix puis exécuter une seule évaluation finale sur le test.
+4. Rédiger le rapport en décrivant les méthodes, expériences, limites et résultats.
