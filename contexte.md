@@ -122,9 +122,9 @@ Le fine-tuning a été exécuté sur Colab (Tesla T4), pendant deux époques. La
 
 Le notebook `notebooks/10_evaluation_legalbert.ipynb` applique le modèle à toutes les fenêtres des contrats de validation, puis choisit seuil de réponse impossible et NMS selon le F1 caractères macro. Résultats retenus : seuil 2,953125, NMS 0,45, F1 caractères macro 0,360, micro 0,346, rappel macro des passages couverts à 50 % 69,3 %, F1 bornes exactes 0,280. Sur la même validation, le meilleur SVM a 0,242, 0,269, 44,9 % et 0,000. LegalBERT produit 4 042 candidats pour 1 659 passages annotés, donc les faux positifs restent une limite. Comme les hyperparamètres sont réglés sur validation, ces résultats ne sont pas une estimation finale indépendante.
 
-## Méthode RAG proposée
+## Prototype RAG préparé
 
-La professeure recommande d’ajouter une approche RAG, ce qui élargira la comparaison méthodologique. Le système indexera les passages d’un contrat, récupérera les plus pertinents pour une question de catégorie, puis demandera à un générateur de restituer une réponse appuyée par une citation exacte du contrat. On pourra comparer la recherche lexicale BM25 à la recherche dense et analyser séparément Recall@k, qualité d’extraction et fidélité des citations. La validation servira à cette étude ; le test restera tenu à l’écart jusqu’au protocole final.
+Le notebook `notebooks/11_rag_cuad.ipynb` compare BM25 et MiniLM dense avec Recall@1/3/5 sur les mêmes fenêtres de validation. Le meilleur retriever selon Recall@5 fournit le passage top-1 à FLAN-T5-base ; le générateur doit recopier une citation, vérifiée par recherche exacte dans le passage source. Les métriques de recouvrement des caractères évaluent ensuite les citations validées. La réponse unique par catégorie et contrat est une limite explicite du prototype. Le test officiel n’est pas chargé.
 
 ## Contenu du dépôt
 
@@ -140,6 +140,7 @@ La professeure recommande d’ajouter une approche RAG, ce qui élargira la comp
 - `notebooks/08_preparation_legalbert_qa.ipynb` : préparation des exemples question-réponse, sans test.
 - `notebooks/09_finetuning_legalbert.ipynb` : fine-tuning LegalBERT QA sur Colab.
 - `notebooks/10_evaluation_legalbert.ipynb` : évaluation des passages et comparaison SVM/LegalBERT sur validation.
+- `notebooks/11_rag_cuad.ipynb` : comparaison BM25/MiniLM et génération de citations avec FLAN-T5 sur validation.
 - `src/windowing.py` : découpage avec offsets d’origine.
 - `src/examples.py` : étiquetage des fenêtres par recouvrement avec les annotations.
 - `src/postprocess.py` : suppression de fenêtres très chevauchantes et opérations sur intervalles.
@@ -173,13 +174,13 @@ Le socle expérimental comprend maintenant deux approches évaluées sur validat
 | Préparer les données | Bien avancé | Exploration, fenêtrage, étiquettes et splits préparés. |
 | Première approche NLP | Référence et validation passage faites | SVM TF-IDF et réglages comparés ; recouvrement caractère et rappel de passage calculés sur validation. |
 | Deuxième approche différente | Fait | LegalBERT fine-tuné sur T4 et comparé au SVM sur validation. |
-| Troisième approche | À concevoir | Ajouter retrieval + génération, puis mesurer recherche et fidélité des citations. |
-| Comparer et évaluer | En cours | SVM et LegalBERT comparés sur validation ; analyser les erreurs puis tester le RAG. |
+| Troisième approche | Notebook prêt | RAG BM25/dense + FLAN-T5 ; exécution Colab et résultats encore à obtenir. |
+| Comparer et évaluer | En cours | SVM et LegalBERT comparés ; le RAG est prêt à exécuter. Analyser les erreurs puis évaluer sur test après gel du protocole. |
 | Rapport final | À faire | Décrire données, méthodes, expériences, résultats, limites et répartition du travail. |
 
 ### Prochaines étapes recommandées
 
-1. Concevoir un RAG contractuel avec recherche BM25 ou dense, génération et citation textuelle exacte.
-2. Comparer les méthodes sur validation et analyser des erreurs/faux positifs.
-3. Geler les choix puis exécuter une seule évaluation finale sur le test.
+1. Exécuter `notebooks/11_rag_cuad.ipynb` dans Colab avec le fichier complet de validation.
+2. Interpréter le rappel des retrievers, le taux de citations vérifiées et le recouvrement des passages.
+3. Analyser les erreurs des trois approches et geler les choix avant une seule évaluation sur le test.
 4. Rédiger le rapport en décrivant les méthodes, expériences, limites et résultats.

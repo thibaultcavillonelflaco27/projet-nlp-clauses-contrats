@@ -96,6 +96,12 @@ Le notebook [`10_evaluation_legalbert.ipynb`](notebooks/10_evaluation_legalbert.
 
 LegalBERT produit toutefois 4 042 passages candidats pour 1 659 passages annotés, ce qui signale encore des faux positifs. Ces métriques sont des résultats de validation — le seuil a été choisi dessus — et non une estimation finale indépendante. Le test officiel n’a pas été utilisé. Le tableau est dans `results/comparaison_svm_legalbert_validation.csv`.
 
+## Prototype RAG
+
+Le notebook [`11_rag_cuad.ipynb`](notebooks/11_rag_cuad.ipynb) ajoute une chaîne retrieval-augmented generation sur les mêmes contrats de validation : BM25 et MiniLM dense classent les fenêtres par pertinence à la question CUAD ; le retriever retenu selon Recall@5 fournit son meilleur passage à FLAN-T5-base, qui doit en recopier une citation. Une sortie n’est évaluée que si la citation se retrouve dans le texte source. Ce prototype utilise une réponse par contrat-catégorie et documentera ainsi la limite liée aux catégories qui ont plusieurs clauses. Les résultats sont sauvegardés dans Drive ; le test officiel reste exclu.
+
+Références des modèles : [FLAN-T5-base](https://huggingface.co/google/flan-t5-base) et [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2).
+
 ## Préparation LegalBERT question-réponse
 
 Le notebook [`08_preparation_legalbert_qa.ipynb`](notebooks/08_preparation_legalbert_qa.ipynb) crée les exemples question-contexte pour LegalBERT avec des fenêtres de 320 tokens et 160 tokens de chevauchement. Ce réglage couvre 98,1 % des passages CUAD ; le SVM conserve ses fenêtres de 400/200. Chaque réponse représentable fournit un exemple positif et chaque question de contrat reçoit au plus un négatif échantillonné. Résultat : 23 521 exemples train (9 350 positifs, 14 171 sans réponse) et 4 152 validation (1 615 positifs, 2 537 sans réponse). Le test est exclu. Les exemples et les 62 contrats complets de validation restent dans `data/processed/`, ignorés par Git, car ils contiennent le texte des contrats.
