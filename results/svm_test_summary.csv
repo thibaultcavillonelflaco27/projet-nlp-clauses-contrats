@@ -1,0 +1,2 @@
+model,split,window_tokens,overlap_tokens,score_threshold,nms_overlap_threshold,macro_char_precision,macro_char_recall,macro_char_f1,micro_char_precision,micro_char_recall,micro_char_f1,macro_passage_recall_50pct,micro_passage_recall_50pct,strict_exact_f1,predicted_spans,gold_passages,tuning_split,test_used_for_tuning
+TF-IDF + SVM,official_test,400,200,0.0,0.3,0.25477495180066306,0.44909924982604155,0.26433591288223884,0.17076394713630977,0.5321261830976001,0.25855525207071994,0.4379080229158324,0.6068861142640938,0.0,1061,2643,validation,False

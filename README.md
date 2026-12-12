@@ -104,6 +104,14 @@ Sur 2 542 questions contrat-catégorie, 1 341 sorties (52,8 %) sont recopiées e
 
 Ces résultats restent une expérience de méthode sur validation, pas un score indépendant. Le test officiel est intact. Les tableaux sont dans `results/rag_retrieval_recall_validation.csv`, `results/rag_validation_summary.csv` et `results/comparaison_trois_methodes_validation.csv`. Références : [FLAN-T5-base](https://huggingface.co/google/flan-t5-base) et [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2).
 
+L’analyse qualitative de validation a aussi relevé trois cas SVM : une clause de licence longue manquée, une fenêtre issue d’une table des matières prise pour un nom de document, et une clause de responsabilité couverte à 49,1 % (juste sous le seuil de couverture à 50 %). Les cas et offsets sont répertoriés sans recopier les contrats dans `results/erreurs_representatives_validation_svm.csv`.
+
+## Évaluation finale sur le test
+
+Le SVM a été évalué une fois sur les 102 contrats officiels avec son réglage gelé sur validation (seuil 0, NMS 0,3) : F1 caractères macro **0,264**, micro **0,259**, rappel macro des passages à 50 % **43,8 %**, F1 bornes exactes **0**. Aucun paramètre n’a été choisi sur le test. Le résultat SVM est dans `results/svm_test_summary.csv` et les métriques par catégorie dans `results/svm_test_par_categorie.csv`.
+
+Le notebook [`12_evaluation_finale_test.ipynb`](notebooks/12_evaluation_finale_test.ipynb) applique les réglages gelés de LegalBERT et du RAG aux mêmes contrats test, puis compare les trois approches. Il utilise le modèle LegalBERT déjà sauvegardé dans Drive, l’export local `data/processed/legalbert_test_contracts.jsonl.gz` et le résumé SVM ci-dessus. Ne pas modifier les seuils ou le retriever après inspection des scores test.
+
 ## Préparation LegalBERT question-réponse
 
 Le notebook [`08_preparation_legalbert_qa.ipynb`](notebooks/08_preparation_legalbert_qa.ipynb) crée les exemples question-contexte pour LegalBERT avec des fenêtres de 320 tokens et 160 tokens de chevauchement. Ce réglage couvre 98,1 % des passages CUAD ; le SVM conserve ses fenêtres de 400/200. Chaque réponse représentable fournit un exemple positif et chaque question de contrat reçoit au plus un négatif échantillonné. Résultat : 23 521 exemples train (9 350 positifs, 14 171 sans réponse) et 4 152 validation (1 615 positifs, 2 537 sans réponse). Le test est exclu. Les exemples et les 62 contrats complets de validation restent dans `data/processed/`, ignorés par Git, car ils contiennent le texte des contrats.

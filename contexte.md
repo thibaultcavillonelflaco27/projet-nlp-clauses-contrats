@@ -128,6 +128,12 @@ Le notebook `notebooks/11_rag_cuad.ipynb` compare BM25 et MiniLM dense avec Reca
 
 Résultats sauvegardés localement dans `results/rag_retrieval_recall_validation.csv`, `results/rag_validation_summary.csv` et `results/comparaison_trois_methodes_validation.csv`.
 
+Une analyse qualitative de validation du SVM retient : clause de licence longue manquée, faux positif de catégorie Document Name sur une table des matières, et clause Cap On Liability couverte à 49,1 % (sous la convention de 50 %). Les identifiants/offsets sans extraits contractuels sont dans `results/erreurs_representatives_validation_svm.csv`.
+
+Le SVM a ensuite été évalué sur les 102 contrats test, une seule fois, avec seuil 0 et NMS 0,3 gelés sur validation : F1 caractère macro 0,264, micro 0,259, rappel macro des passages à 50 % 43,8 %, F1 bornes exactes 0. `results/svm_test_summary.csv` et `results/svm_test_par_categorie.csv` contiennent les résultats.
+
+Le notebook `notebooks/12_evaluation_finale_test.ipynb` est prêt pour évaluer LegalBERT et le RAG sur le même test sans réglage supplémentaire : seuil LegalBERT 2,953125/NMS 0,45, retriever dense/top-1 pour RAG. Il faudra le lancer dans Colab avec `data/processed/legalbert_test_contracts.jsonl.gz` et `results/svm_test_summary.csv`.
+
 ## Contenu du dépôt
 
 - `README.md` : sujet, choix initiaux et constats.
@@ -143,6 +149,7 @@ Résultats sauvegardés localement dans `results/rag_retrieval_recall_validation
 - `notebooks/09_finetuning_legalbert.ipynb` : fine-tuning LegalBERT QA sur Colab.
 - `notebooks/10_evaluation_legalbert.ipynb` : évaluation des passages et comparaison SVM/LegalBERT sur validation.
 - `notebooks/11_rag_cuad.ipynb` : comparaison BM25/MiniLM et génération de citations avec FLAN-T5 sur validation.
+- `notebooks/12_evaluation_finale_test.ipynb` : évaluation finale LegalBERT/RAG sur test avec réglages gelés.
 - `src/windowing.py` : découpage avec offsets d’origine.
 - `src/examples.py` : étiquetage des fenêtres par recouvrement avec les annotations.
 - `src/postprocess.py` : suppression de fenêtres très chevauchantes et opérations sur intervalles.
@@ -177,11 +184,11 @@ Le socle expérimental comprend maintenant deux approches évaluées sur validat
 | Première approche NLP | Référence et validation passage faites | SVM TF-IDF et réglages comparés ; recouvrement caractère et rappel de passage calculés sur validation. |
 | Deuxième approche différente | Fait | LegalBERT fine-tuné sur T4 et comparé au SVM sur validation. |
 | Troisième approche | Exécutée | RAG BM25/dense + FLAN-T5 évalué sur validation ; citations sourcées souvent mais faible pertinence CUAD. |
-| Comparer et évaluer | Validation faite | Trois approches comparées sur validation ; analyser les erreurs puis évaluer sur test après gel du protocole. |
+| Comparer et évaluer | En cours | Trois méthodes sur validation ; SVM test fait, LegalBERT/RAG test à exécuter avec réglages gelés. |
 | Rapport final | À faire | Décrire données, méthodes, expériences, résultats, limites et répartition du travail. |
 
 ### Prochaines étapes recommandées
 
-1. Interpréter/illustrer des erreurs du RAG et des faux positifs LegalBERT.
-2. Geler les choix méthodologiques avant une seule évaluation finale sur le test.
-3. Rédiger le rapport en donnant une place centrale aux méthodes, aux comparaisons de retrievers et aux limites des citations générées.
+1. Exécuter `notebooks/12_evaluation_finale_test.ipynb` dans Colab avec les deux fichiers indiqués.
+2. Ne pas retoucher les réglages après ouverture des métriques test ; les présenter comme résultat final.
+3. Ajouter une analyse de cas d’erreurs et rédiger le rapport en donnant une place centrale aux méthodes et limites.

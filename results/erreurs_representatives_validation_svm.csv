@@ -1,0 +1,5 @@
+model,issue,category,contract_id,gold_char_start,gold_char_end,overlap_ratio,predicted_char_start,predicted_char_end,score,description
+TF-IDF + SVM,false_negative,Affiliate License-Licensor,"FIDELITYNATIONALINFORMATIONSERVICES,INC_08_05_2009-EX-10.3-INTELLECTUAL PROPERTY AGREEMENT",,,0.0,,,,"Passage annoté long, aucun candidat prédit pour cette catégorie dans ce contrat."
+TF-IDF + SVM,false_negative,Termination For Convenience,"BLUEROCKRESIDENTIALGROWTHREIT,INC_06_01_2016-EX-1.1-AGENCY AGREEMENT",,,0.0,,,,"Clause de résiliation longue, aucun candidat prédit pour cette catégorie dans ce contrat."
+TF-IDF + SVM,false_positive,Document Name,"IMAGEWARESYSTEMSINC_12_20_1999-EX-10.22-MAINTENANCE AGREEMENT",,,0.0,,,1.2530296498,"La fenêtre candidate correspond à une table des matières, sans recouvrement avec une annotation Document Name."
+TF-IDF + SVM,boundary_miss_below_50pct,Cap On Liability,"BNLFINANCIALCORP_03_30_2007-EX-10.8-OUTSOURCING AGREEMENT",,,0.490909,18644,20612,2.7291354037,"L’annotation fait 220 caractères ; les fenêtres prédites la couvrent à 49,1 %, juste sous le seuil de rappel de passage."
