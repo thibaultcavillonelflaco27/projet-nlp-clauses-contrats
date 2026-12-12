@@ -1,0 +1,2 @@
+model,retriever,retrieval_k,retrieval_selection_metric,citation_verification_rate,macro_char_precision,macro_char_recall,macro_char_f1,micro_char_precision,micro_char_recall,micro_char_f1,macro_passage_recall_50pct,strict_exact_f1,predicted_spans,gold_passages,selection_split
+RAG (Dense MiniLM + FLAN-T5-base),dense,1,recall_at_5_validation,0.527537,0.035094,0.016894,0.020398,0.042005,0.015435,0.022575,0.016287,0.001333,1341,1659,validation

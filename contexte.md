@@ -122,9 +122,11 @@ Le fine-tuning a été exécuté sur Colab (Tesla T4), pendant deux époques. La
 
 Le notebook `notebooks/10_evaluation_legalbert.ipynb` applique le modèle à toutes les fenêtres des contrats de validation, puis choisit seuil de réponse impossible et NMS selon le F1 caractères macro. Résultats retenus : seuil 2,953125, NMS 0,45, F1 caractères macro 0,360, micro 0,346, rappel macro des passages couverts à 50 % 69,3 %, F1 bornes exactes 0,280. Sur la même validation, le meilleur SVM a 0,242, 0,269, 44,9 % et 0,000. LegalBERT produit 4 042 candidats pour 1 659 passages annotés, donc les faux positifs restent une limite. Comme les hyperparamètres sont réglés sur validation, ces résultats ne sont pas une estimation finale indépendante.
 
-## Prototype RAG préparé
+## Prototype RAG — résultats de validation
 
-Le notebook `notebooks/11_rag_cuad.ipynb` compare BM25 et MiniLM dense avec Recall@1/3/5 sur les mêmes fenêtres de validation. Le meilleur retriever selon Recall@5 fournit le passage top-1 à FLAN-T5-base ; le générateur doit recopier une citation, vérifiée par recherche exacte dans le passage source. Les métriques de recouvrement des caractères évaluent ensuite les citations validées. La réponse unique par catégorie et contrat est une limite explicite du prototype. Le test officiel n’est pas chargé.
+Le notebook `notebooks/11_rag_cuad.ipynb` compare BM25 et MiniLM dense avec Recall@1/3/5, puis transmet le top-1 au générateur FLAN-T5-base. Dense est retenu sur Recall@5 (0,439 contre 0,424 pour BM25), bien que BM25 soit un peu meilleur à Recall@1 (0,216 contre 0,205). Sur 2 542 questions, 1 341 citations (52,8 %) sont trouvées exactement dans le passage source. Cette fidélité de source ne suffit pas à garantir la pertinence : F1 caractères macro 0,020, micro 0,023, rappel macro des passages à 50 % 1,6 %. Le générateur extrait souvent du texte exact mais qui ne correspond pas à la réponse annotée. Le passage top-1 et la réponse unique par catégorie/contrat limitent également le rappel ; ces constats constituent l’analyse des limites méthodologiques. Le test officiel est intact.
+
+Résultats sauvegardés localement dans `results/rag_retrieval_recall_validation.csv`, `results/rag_validation_summary.csv` et `results/comparaison_trois_methodes_validation.csv`.
 
 ## Contenu du dépôt
 
@@ -174,13 +176,12 @@ Le socle expérimental comprend maintenant deux approches évaluées sur validat
 | Préparer les données | Bien avancé | Exploration, fenêtrage, étiquettes et splits préparés. |
 | Première approche NLP | Référence et validation passage faites | SVM TF-IDF et réglages comparés ; recouvrement caractère et rappel de passage calculés sur validation. |
 | Deuxième approche différente | Fait | LegalBERT fine-tuné sur T4 et comparé au SVM sur validation. |
-| Troisième approche | Notebook prêt | RAG BM25/dense + FLAN-T5 ; exécution Colab et résultats encore à obtenir. |
-| Comparer et évaluer | En cours | SVM et LegalBERT comparés ; le RAG est prêt à exécuter. Analyser les erreurs puis évaluer sur test après gel du protocole. |
+| Troisième approche | Exécutée | RAG BM25/dense + FLAN-T5 évalué sur validation ; citations sourcées souvent mais faible pertinence CUAD. |
+| Comparer et évaluer | Validation faite | Trois approches comparées sur validation ; analyser les erreurs puis évaluer sur test après gel du protocole. |
 | Rapport final | À faire | Décrire données, méthodes, expériences, résultats, limites et répartition du travail. |
 
 ### Prochaines étapes recommandées
 
-1. Exécuter `notebooks/11_rag_cuad.ipynb` dans Colab avec le fichier complet de validation.
-2. Interpréter le rappel des retrievers, le taux de citations vérifiées et le recouvrement des passages.
-3. Analyser les erreurs des trois approches et geler les choix avant une seule évaluation sur le test.
-4. Rédiger le rapport en décrivant les méthodes, expériences, limites et résultats.
+1. Interpréter/illustrer des erreurs du RAG et des faux positifs LegalBERT.
+2. Geler les choix méthodologiques avant une seule évaluation finale sur le test.
+3. Rédiger le rapport en donnant une place centrale aux méthodes, aux comparaisons de retrievers et aux limites des citations générées.

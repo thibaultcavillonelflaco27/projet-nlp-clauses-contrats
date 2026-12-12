@@ -1,0 +1,4 @@
+model,macro_char_f1,micro_char_f1,macro_passage_recall_50pct,strict_exact_f1
+TF-IDF + SVM,0.241859,0.26902,0.449217,0.0
+LegalBERT QA,0.359787,0.34602,0.69336,0.279951
+RAG (Dense MiniLM + FLAN-T5-base),0.020398,0.022575,0.016287,0.001333

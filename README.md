@@ -96,17 +96,19 @@ Le notebook [`10_evaluation_legalbert.ipynb`](notebooks/10_evaluation_legalbert.
 
 LegalBERT produit toutefois 4 042 passages candidats pour 1 659 passages annotés, ce qui signale encore des faux positifs. Ces métriques sont des résultats de validation — le seuil a été choisi dessus — et non une estimation finale indépendante. Le test officiel n’a pas été utilisé. Le tableau est dans `results/comparaison_svm_legalbert_validation.csv`.
 
-## Prototype RAG
+## Prototype RAG — validation
 
-Le notebook [`11_rag_cuad.ipynb`](notebooks/11_rag_cuad.ipynb) ajoute une chaîne retrieval-augmented generation sur les mêmes contrats de validation : BM25 et MiniLM dense classent les fenêtres par pertinence à la question CUAD ; le retriever retenu selon Recall@5 fournit son meilleur passage à FLAN-T5-base, qui doit en recopier une citation. Une sortie n’est évaluée que si la citation se retrouve dans le texte source. Ce prototype utilise une réponse par contrat-catégorie et documentera ainsi la limite liée aux catégories qui ont plusieurs clauses. Les résultats sont sauvegardés dans Drive ; le test officiel reste exclu.
+Le notebook [`11_rag_cuad.ipynb`](notebooks/11_rag_cuad.ipynb) compare BM25 et MiniLM dense comme retrievers, puis passe le meilleur passage top-1 à FLAN-T5-base pour obtenir une citation. Le dense est choisi selon Recall@5 : **0,439**, contre **0,424** pour BM25. BM25 fait légèrement mieux à Recall@1 (0,216 contre 0,205), et les deux sont proches à Recall@3 (0,348 contre 0,350).
 
-Références des modèles : [FLAN-T5-base](https://huggingface.co/google/flan-t5-base) et [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2).
+Sur 2 542 questions contrat-catégorie, 1 341 sorties (52,8 %) sont recopiées exactement depuis le passage récupéré. Cette vérification de source ne garantit pas que la citation corresponde à la clause annotée : le F1 caractère macro du RAG est **0,020**, son F1 micro **0,023**, et son rappel macro de passages couverts à 50 % **1,6 %**. Le modèle génératif cite donc souvent du texte présent dans l’évidence mais peu pertinent pour la réponse CUAD. Le protocole ne fournit qu’un passage au générateur et demande une seule réponse par catégorie et contrat, ce qui limite aussi le rappel des catégories multi-clauses.
+
+Ces résultats restent une expérience de méthode sur validation, pas un score indépendant. Le test officiel est intact. Les tableaux sont dans `results/rag_retrieval_recall_validation.csv`, `results/rag_validation_summary.csv` et `results/comparaison_trois_methodes_validation.csv`. Références : [FLAN-T5-base](https://huggingface.co/google/flan-t5-base) et [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2).
 
 ## Préparation LegalBERT question-réponse
 
 Le notebook [`08_preparation_legalbert_qa.ipynb`](notebooks/08_preparation_legalbert_qa.ipynb) crée les exemples question-contexte pour LegalBERT avec des fenêtres de 320 tokens et 160 tokens de chevauchement. Ce réglage couvre 98,1 % des passages CUAD ; le SVM conserve ses fenêtres de 400/200. Chaque réponse représentable fournit un exemple positif et chaque question de contrat reçoit au plus un négatif échantillonné. Résultat : 23 521 exemples train (9 350 positifs, 14 171 sans réponse) et 4 152 validation (1 615 positifs, 2 537 sans réponse). Le test est exclu. Les exemples et les 62 contrats complets de validation restent dans `data/processed/`, ignorés par Git, car ils contiennent le texte des contrats.
 
-Le notebook [`09_finetuning_legalbert.ipynb`](notebooks/09_finetuning_legalbert.ipynb) est préparé pour entraîner un modèle question-réponse LegalBERT soit sur le Mac M2 avec PyTorch MPS, soit dans Colab avec CUDA. Il utilise les fichiers train et validation produits par le notebook 08. Sur le Mac M2 de 8 Go, il démarre avec batch 1, accumulation de gradients et checkpointing, donc il peut prendre plus de temps ; Colab reste facultatif. L’entraînement n’a pas encore été lancé ; la tête QA sera initialisée puis apprise pendant le fine-tuning. Pour les passages annotés plus longs ou plusieurs réponses dans la même fenêtre, voir les limites décrites dans le notebook 08.
+Le notebook [`09_finetuning_legalbert.ipynb`](notebooks/09_finetuning_legalbert.ipynb) a été exécuté dans Colab sur un GPU Tesla T4 pendant deux époques ; la validation loss est passée de 0,643 à 0,580. Le modèle est sauvegardé dans le Drive du projet et n’est pas versionné dans Git.
 
 ## Entrée et sortie
 
